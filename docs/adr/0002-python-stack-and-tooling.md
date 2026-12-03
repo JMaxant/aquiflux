@@ -52,7 +52,7 @@ Option A.
 | ORM, migrations | [SQLAlchemy 2.0](https://docs.sqlalchemy.org/), [Alembic](https://alembic.sqlalchemy.org/) | Doctrine ORM + Migrations |
 | Web API | [FastAPI](https://fastapi.tiangolo.com/) | Symfony / Slim |
 
-Python 3.13. Type hints are mandatory everywhere and checked by mypy. pandas is deliberately
+Python 3.14. Type hints are mandatory everywhere and checked by mypy. pandas is deliberately
 left out until phase 5 (data analysis); aggregations before that are done in SQL.
 
 ## Consequences

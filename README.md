@@ -13,7 +13,7 @@ PostgreSQL and Elasticsearch. See [`docs/learning/`](docs/learning/) for the jou
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Foundations: Docker, Taskfile, tooling, CI, first TDD exercise | 🚧 in progress |
+| 0 | Foundations: uv, Taskfile, tooling, CI, first TDD exercise | 🚧 in progress |
 | 1 | CLI: fetch stations and measurements from Hub'Eau | ⏳ |
 | 2 | Storage: PostgreSQL, SQLAlchemy, Alembic, incremental ingestion | ⏳ |
 | 3 | Read-only API with FastAPI | ⏳ |
@@ -23,8 +23,9 @@ PostgreSQL and Elasticsearch. See [`docs/learning/`](docs/learning/) for the jou
 
 ## Quick start
 
-Requirements: [Docker](https://docs.docker.com/get-docker/) and [Task](https://taskfile.dev).
-Nothing else is installed on your machine.
+Requirements: [uv](https://docs.astral.sh/uv/getting-started/installation/) and
+[Task](https://taskfile.dev). uv downloads the right Python version by itself.
+[Docker](https://docs.docker.com/get-docker/) is needed from phase 2, for the database.
 
 Commands will be documented here once the dev environment exists (phase 0).
 
