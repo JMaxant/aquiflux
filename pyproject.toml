@@ -28,6 +28,7 @@ testpaths = ["tests"]
 addopts = [
   "--import-mode=importlib",
 ]
+
 [dependency-groups]
 dev = [
     "mypy>=2.4.1",
