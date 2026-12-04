@@ -43,7 +43,7 @@ Domain context and vocabulary are in [`CONTEXT.md`](CONTEXT.md). Architecture is
 
 ### Definition of done
 
-- CI is green (`task lint test`).
+- CI is green (`task qa`).
 - New behaviour is covered by tests, written first (TDD) for domain and parsing logic.
 - `CONTEXT.md` is updated if new domain vocabulary appeared.
 - The phase learning journal (`docs/learning/phase-N.md`) is updated.
@@ -64,5 +64,10 @@ Domain context and vocabulary are in [`CONTEXT.md`](CONTEXT.md). Architecture is
 
 ## Commands
 
-The Taskfile does not exist yet (issue: dev environment). Once it does, list the main tasks here
-(`task test`, `task lint`, `task fmt`, later `task up` / `task down` for services…).
+Defined in `Taskfile.dist.yml`; every Python tool runs through `uv run --locked`.
+
+- `task init`: set up the local environment (`task sync` for dependencies only).
+- `task qa`: every check, in fail-fast order: `fmt` (format check), `lint` (ruff, mypy), `test`.
+- `task fix`: apply ruff fixes and formatting (`lint:fix`, `fmt:fix`). Never run in CI.
+
+Check tasks never modify files; `*:fix` tasks do.

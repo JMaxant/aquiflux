@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+vars:
+  RUN: uv run --locked
+
+tasks:
+  default:
+    cmd: task --list
+
+  init:
+    desc: "Sets up local environment (dependencies, and later docker)"
+    cmds:
+      - task: sync
+
+  sync:
+    desc: "Runs python dependencies"
+    cmd: uv sync --locked
+
+  qa:
+    desc: "Runs linter, formatter, static analysis and unit tests"
+    cmds:
+      - task: qa:fmt
+      - task: qa:lint
+      - task: qa:tests
+
+  qa:fix:
+    desc: "Runs linter and formatter fixes"
+    aliases:
+      - fix
+    cmds:
+      - task: qa:lint:fix
+      - task: qa:fmt:fix
+
+  qa:lint:
+    desc: "Runs ruff linter and static analysis"
+    aliases:
+      - lint
+    cmds:
+      - "{{.RUN}} ruff check"
+      - "{{.RUN}} mypy"
+
+  qa:lint:fix:
+    desc: "Fixes linter issues"
+    aliases:
+      - lint:fix
+    cmd: "{{.RUN}} ruff check --fix"
+
+  qa:fmt:
+    desc: "Runs ruff formatter checks"
+    aliases:
+      - fmt
+    cmd: "{{.RUN}} ruff format --check"
+
+  qa:fmt:fix:
+    desc: "Fixes formatter issues"
+    aliases:
+      - fmt:fix
+    cmd: "{{.RUN}} ruff format"
+
+  qa:tests:
+    desc: "Executes unit tests"
+    aliases:
+      - test
+    cmds:
+      - "{{.RUN}} pytest"

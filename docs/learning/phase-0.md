@@ -1,7 +1,9 @@
 # Phase 0
 
-### What I built: 
+### What I built:
 * Base project scaffolding (uv).
+* Tooling (Taskfile) for local env setup and
+
 ### New Python concepts:
 * Environment & dependencies management (uv).
 * static typing (mypy) and unit test framework (pytest)
