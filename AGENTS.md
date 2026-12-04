@@ -34,8 +34,9 @@ Domain context and vocabulary are in [`CONTEXT.md`](CONTEXT.md). Architecture is
 
 1. Work is tracked in GitHub issues, one milestone per phase. An issue holds context, the
    concepts to learn, acceptance criteria and hints, never the solution.
-2. Branch naming: `feat/<slug>_<issue-number>` or `fix/<slug>_<issue-number>`
-   (e.g. `feat/department-code_7`).
+2. Branch naming: `feat/<slug>_<issue-number>`, `fix/<slug>_<issue-number>` or
+   `chore/<slug>_<issue-number>`, with underscores only, never hyphens, in the slug
+   (e.g. `feat/department_code_8`, `chore/uv_project_2`).
 3. The owner opens a PR. Review it with `gh pr review` / inline comments. **Never push commits
    to the owner's branches.**
 4. Squash merge with a [Conventional Commits](https://www.conventionalcommits.org/) message.
@@ -53,9 +54,9 @@ Domain context and vocabulary are in [`CONTEXT.md`](CONTEXT.md). Architecture is
 - **English everywhere**: code, comments, commits, docs, issues. Hub'Eau / Météo-France field
   names are mapped to English names in `CONTEXT.md`.
 - Type hints everywhere, checked by mypy.
-- Everything runs in Docker through [Task](https://taskfile.dev). Nothing Python-related is
-  installed on the host (except, optionally, a uv-managed `.venv` used only by the IDE for
-  indexing).
+- Python runs natively through uv, from the project's `.venv`; backing services (PostgreSQL,
+  Elasticsearch) run in Docker Compose. Everyday commands go through
+  [Task](https://taskfile.dev). See ADR 0003.
 - Layering (see `docs/architecture.md`): `domain` never imports `adapters`, SQLAlchemy, httpx or
   FastAPI.
 - ADRs follow `docs/adr/0000-template.md` and **must start with a plain-language summary**
@@ -64,4 +65,4 @@ Domain context and vocabulary are in [`CONTEXT.md`](CONTEXT.md). Architecture is
 ## Commands
 
 The Taskfile does not exist yet (issue: dev environment). Once it does, list the main tasks here
-(`task up`, `task test`, `task lint`, `task fmt`, `task shell`…).
+(`task test`, `task lint`, `task fmt`, later `task up` / `task down` for services…).
