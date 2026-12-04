@@ -66,8 +66,24 @@ Domain context and vocabulary are in [`CONTEXT.md`](CONTEXT.md). Architecture is
 
 Defined in `Taskfile.dist.yml`; every Python tool runs through `uv run --locked`.
 
-- `task init`: set up the local environment (`task sync` for dependencies only).
+- `task init`: set up the local environment: dependencies and Git hooks (`task sync` for
+  dependencies only).
 - `task qa`: every check, in fail-fast order: `fmt` (format check), `lint` (ruff, mypy), `test`.
 - `task fix`: apply ruff fixes and formatting (`lint:fix`, `fmt:fix`). Never run in CI.
 
 Check tasks never modify files; `*:fix` tasks do.
+
+QA tasks live in `Taskfile.qa.yml`, included (flattened) by `Taskfile.dist.yml`; they inherit its
+`RUN` variable and declare it with `requires`, so run them from the root Taskfile.
+
+### Pre-commit hook
+
+[lefthook](https://lefthook.dev) (a uv dev dependency, installed by `task init`) runs `task fmt`
+and `task lint` before each commit, as defined in `lefthook.yml`.
+
+- It **checks only, never fixes**: a failing commit is refused, and the owner runs `task fix`
+  deliberately. Do not add `stage_fixed` or call `*:fix` tasks from the hook.
+- It checks the whole working tree, not only staged files: a broken unstaged file can block a
+  commit, and an unstaged fix can hide a broken staged file. CI (`task qa` on a clean checkout)
+  stays the final gate.
+- Tests stay out of the hook to keep it fast. Never bypass it with `--no-verify`.

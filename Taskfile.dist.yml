@@ -2,6 +2,11 @@
 
 version: '3'
 
+includes:
+  qa:
+    taskfile: Taskfile.qa.yml
+    flatten: true
+
 vars:
   RUN: uv run --locked
 
@@ -12,62 +17,11 @@ tasks:
   init:
     desc: "Sets up local environment (dependencies, and later docker)"
     cmds:
-      - task: sync
+      - task: uv:sync
       - task: qa:githooks
-  sync:
+
+  uv:sync:
+    aliases:
+      - sync
     desc: "Runs python dependencies"
     cmd: uv sync --locked
-
-  qa:
-    desc: "Runs linter, formatter, static analysis and unit tests"
-    cmds:
-      - task: qa:fmt
-      - task: qa:lint
-      - task: qa:tests
-
-  qa:githooks:
-    desc: "Install githooks with lefthook"
-    cmds:
-      - "{{.RUN}} lefthook install"
-      - echo "Git hooks installed with Lefthook"
-
-  qa:fix:
-    desc: "Runs linter and formatter fixes"
-    aliases:
-      - fix
-    cmds:
-      - task: qa:lint:fix
-      - task: qa:fmt:fix
-
-  qa:lint:
-    desc: "Runs ruff linter and static analysis"
-    aliases:
-      - lint
-    cmds:
-      - "{{.RUN}} ruff check"
-      - "{{.RUN}} mypy"
-
-  qa:lint:fix:
-    desc: "Fixes linter issues"
-    aliases:
-      - lint:fix
-    cmd: "{{.RUN}} ruff check --fix"
-
-  qa:fmt:
-    desc: "Runs ruff formatter checks"
-    aliases:
-      - fmt
-    cmd: "{{.RUN}} ruff format --check"
-
-  qa:fmt:fix:
-    desc: "Fixes formatter issues"
-    aliases:
-      - fmt:fix
-    cmd: "{{.RUN}} ruff format"
-
-  qa:tests:
-    desc: "Executes unit tests"
-    aliases:
-      - test
-    cmds:
-      - "{{.RUN}} pytest"
