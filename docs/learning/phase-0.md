@@ -11,6 +11,9 @@
 * Environment & dependencies management (uv).
 * static typing (mypy) and unit test framework (pytest)
 * `--locked` option for uv run, to ensure compliance with version declared in uv.lock
+* ADR on hexagonal design patterns:
+* * ADR write-ups
+* * Hexagonal design pattern/architecture concepts (domain, ports, adapters etc)
 
 ### What surprised me or what I got wrong:
 * Contrary to PHP where Docker is pretty much required, uv makes it redundant both for python (@.python-version) and dependencies (@pyproject.toml).

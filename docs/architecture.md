@@ -1,8 +1,9 @@
 # Architecture
 
-`aquiflux` uses a light **hexagonal architecture** (also called "ports and adapters"): business
+`aquiflux` uses a light **hexagonal design pattern** (also called "ports and adapters"): business
 concepts live in the middle and know nothing about HTTP, databases or the CLI. Outer layers
-plug into them. The decision is recorded in ADR 0004.
+plug into them. The decision is recorded in
+[ADR 0005](adr/0005-hexagonal-design-pattern.md).
 
 ## Layers
 
@@ -34,8 +35,8 @@ flowchart LR
   (dependency injection), never by importing them.
 - `entrypoints` build the concrete adapters and pass them to the services.
 
-*PHP parallel:* this is the same idea as keeping your Symfony/Laravel entities free of Doctrine
-or Eloquent calls and coding services against interfaces.
+*PHP parallel:* this is the same idea as keeping your Symfony entities free of Doctrine calls
+and coding services against interfaces.
 
 ## Data flow (target)
 
