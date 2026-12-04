@@ -30,12 +30,13 @@ Requirements: [uv](https://docs.astral.sh/uv/getting-started/installation/) and
 [Docker](https://docs.docker.com/get-docker/) is needed from phase 2, for the database.
 
 ```sh
-task init   # install dependencies
+task init   # install dependencies and the Git pre-commit hook
 task qa     # run every check: format, lint, types, tests
 task fix    # apply lint fixes and formatting
 ```
 
-`task --list` shows every task.
+`task --list` shows every task. The pre-commit hook ([lefthook](https://lefthook.dev)) runs
+`task fmt` and `task lint` and refuses a commit that fails them; it never changes your files.
 
 ## Documentation
 
