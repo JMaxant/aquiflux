@@ -68,7 +68,8 @@ Option C.
   before.
 - Task wraps both: `task test`, `task lint`, `task fmt`, and later `task up` / `task down` for
   the services.
-- CI installs uv and Task with their official GitHub Actions and runs the same `task lint test`
+- CI installs uv and Task with their official GitHub Actions and runs the same `task qa` (for `test`,
+  `lint` and `fmt`)
   as a developer.
 
 ## Consequences
