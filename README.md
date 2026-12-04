@@ -27,7 +27,13 @@ Requirements: [uv](https://docs.astral.sh/uv/getting-started/installation/) and
 [Task](https://taskfile.dev). uv downloads the right Python version by itself.
 [Docker](https://docs.docker.com/get-docker/) is needed from phase 2, for the database.
 
-Commands will be documented here once the dev environment exists (phase 0).
+```sh
+task init   # install dependencies
+task qa     # run every check: format, lint, types, tests
+task fix    # apply lint fixes and formatting
+```
+
+`task --list` shows every task.
 
 ## Documentation
 
