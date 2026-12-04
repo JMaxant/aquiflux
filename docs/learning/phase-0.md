@@ -2,7 +2,8 @@
 
 ### What I built:
 * Base project scaffolding (uv).
-* Tooling (Taskfile) for local env setup and
+* Tooling (Taskfile) for local env setup
+* Tooling (CI): use SHA for pinning the versions of actions to prevent supply chain attacks.
 
 ### New Python concepts:
 * Environment & dependencies management (uv).

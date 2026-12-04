@@ -1,5 +1,7 @@
 # aquiflux
 
+[![Quality](https://github.com/JMaxant/aquiflux/actions/workflows/qa.yml/badge.svg?branch=main)](https://github.com/JMaxant/aquiflux/actions/workflows/qa.yml?query=branch%3Amain)
+
 **From rainfall to groundwater: French open data explorer.**
 
 `aquiflux` collects groundwater levels from the [Hub'Eau](https://hubeau.eaufrance.fr) API
