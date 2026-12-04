@@ -13,7 +13,7 @@ tasks:
     desc: "Sets up local environment (dependencies, and later docker)"
     cmds:
       - task: sync
-
+      - task: qa:githooks
   sync:
     desc: "Runs python dependencies"
     cmd: uv sync --locked
@@ -24,6 +24,12 @@ tasks:
       - task: qa:fmt
       - task: qa:lint
       - task: qa:tests
+
+  qa:githooks:
+    desc: "Install githooks with lefthook"
+    cmds:
+      - "{{.RUN}} lefthook install"
+      - echo "Git hooks installed with Lefthook"
 
   qa:fix:
     desc: "Runs linter and formatter fixes"

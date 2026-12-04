@@ -1,0 +1,6 @@
+pre-commit:
+  jobs:
+    - name: Linter
+      run: task qa:lint
+    - name: Formatter
+      run: task qa:fmt
