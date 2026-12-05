@@ -29,7 +29,7 @@ Field-level details of the Hub'Eau API are documented as they are explored (phas
 | `recharge` | *recharge* | Water that reaches and refills an aquifer. |
 | `station` | *piézomètre, station de mesure* | A borehole where the groundwater level is measured. |
 | `bss_code` | `code_bss` | National identifier of a station in the *Banque du Sous-Sol* (BSS). |
-| `department_code` | `code_departement` | French *département* code: `01`–`95`, `2A`, `2B`, `971`–`976`. |
+| `department_code` | `code_departement` | French *département* code: `01`–`19`, `21`–`95`, `2A`, `2B`, `971`–`974`, `976`. `20` was split into `2A`/`2B` in 1976; `975` (Saint-Pierre-et-Miquelon) is not a *département* for Hub'Eau. |
 | `measurement` | *mesure* | One groundwater observation at a station on a date. |
 | `time_series` | *chronique* | The ordered measurements of one station. |
 | `groundwater_level` | `niveau_nappe_eau` | Water level as an altitude, in metres above the national reference (NGF). |
