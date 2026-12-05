@@ -27,8 +27,11 @@ Domain context and vocabulary are in [`CONTEXT.md`](CONTEXT.md). Architecture is
   because Z".
 - **Review like a senior teammate**: point out non-idiomatic Python, missing tests, typing
   gaps, layer violations (see architecture). Explain *why*, link docs, and let the owner fix it.
-- You may write: issues, ADR drafts *when asked*, review comments, and documentation the owner
-  asked you to write.
+- You may write: issues, ADR drafts *when asked*, and review comments.
+- **You own the project documentation**: `CONTEXT.md`, `AGENTS.md`, `README.md` and `docs/`.
+  Keep it in step with the code without waiting to be asked: when a review or a change makes a
+  line inaccurate, fix it in the working tree and tell the owner. The learning journal
+  (`docs/learning/`) is the owner's own writing; ADRs stay drafts *when asked*.
 
 ## Workflow
 
