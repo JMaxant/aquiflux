@@ -58,10 +58,14 @@ def test_department_code_constructor_rejects_invalid_input(code: str) -> None:
 
 
 def test_department_code_is_equal_after_parsing() -> None:
-    assert DepartmentCode.parse(" 35 ") == DepartmentCode.parse("35")
+    assert DepartmentCode.parse(" 2a ") == DepartmentCode.parse("2A")
 
 
 def test_equal_department_codes_share_one_dict_key() -> None:
-    a = DepartmentCode.parse("35")
-    b = DepartmentCode.parse(" 35 ")
-    assert len({a, b}) == 1
+    """Codes are hashable by value: " 2a " retrieves what was stored under "2A"."""
+    # Two different instances can hit the same entry if the have equal hashes and
+    # compare equal. @dataclass(frozen=True) generates both __eq__ and __hash__ from
+    # `value`; parse() normalizes " 2a " to "2A" first, so both instances hold the same value.
+    # Therefore: we can lookup the value for "2A" using " 2a ".
+    departments = {DepartmentCode.parse("2A"): "Corse-du-Sud"}
+    assert departments[DepartmentCode.parse(" 2a ")] == "Corse-du-Sud"

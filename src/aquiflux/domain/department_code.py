@@ -2,7 +2,7 @@ import re
 from dataclasses import dataclass
 
 _DEPARTMENT_CODE_PATTERN = re.compile(
-    r"(?:0[1-9]|1[0-9]|2[AB]|2[1-9]|[3-8][0-9]|9[0-5]|97[1-4]|976)"
+    r"0[1-9]|1[0-9]|2[AB]|2[1-9]|[3-8][0-9]|9[0-5]|97[1-4]|976"
 )
 
 
@@ -18,6 +18,7 @@ class DepartmentCode:
 
     @classmethod
     def parse(cls, raw: str) -> DepartmentCode:
+        """Build from user input: trims, uppercases, zero-pads single digits."""
         code = raw.strip().upper()
         if len(code) == 1:
             code = code.zfill(2)

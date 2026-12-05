@@ -27,5 +27,6 @@
 * * Annotations are passive metadata, that are read using Reflection API
 * * Decorators are active code/callback functions **executed** on runtime 
 
+
 ### Open questions
 
