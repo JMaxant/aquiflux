@@ -1,7 +1,9 @@
 from datetime import date
 from pathlib import Path
 
-from aquiflux.adapters.hubeau import HubeauPage
+import pytest
+
+from aquiflux.adapters.hubeau import HubeauMeasurement, HubeauPage
 
 
 def load_fixture(filename: str) -> str:
@@ -9,15 +11,36 @@ def load_fixture(filename: str) -> str:
     return file_path.read_text(encoding="utf-8")
 
 
-def test_chroniques_page_parses_groundwater_level() -> None:
+@pytest.fixture
+def first_measurement() -> HubeauMeasurement:
     page = HubeauPage.model_validate_json(load_fixture("chroniques.json"))
-    first_item = page.data[0]
-
-    assert first_item.groundwater_level == 75.88
+    return page.data[0]
 
 
-def test_chroniques_page_parses_measured_on() -> None:
-    page = HubeauPage.model_validate_json(load_fixture("chroniques.json"))
-    first_item = page.data[0]
+def test_chroniques_page_parses_groundwater_level(
+    first_measurement: HubeauMeasurement,
+) -> None:
+    assert first_measurement.groundwater_level == 75.88
 
-    assert first_item.measured_on == date(2005, 2, 17)
+
+def test_chroniques_page_parses_measured_on(
+    first_measurement: HubeauMeasurement,
+) -> None:
+    assert first_measurement.measured_on == date(2005, 2, 17)
+
+
+@pytest.mark.parametrize(
+    ("property_name", "expected"),
+    [
+        pytest.param("bss_code", "02465X0061/F"),
+        pytest.param("depth_to_water", 9.27),
+        pytest.param("validation_status", "Donnée contrôlée niveau 2"),
+        pytest.param("quality", "Correcte"),
+    ],
+)
+def test_chroniques_fields_parses_aliased_fields(
+    first_measurement: HubeauMeasurement,
+    property_name: str,
+    expected: str | float,
+) -> None:
+    assert getattr(first_measurement, property_name) == expected
