@@ -19,7 +19,8 @@ time.
 | [Hub'Eau, *Piézométrie*](https://hubeau.eaufrance.fr/page/api-piezometrie) | Monitoring stations and their groundwater level time series | REST/JSON API, no key, paginated |
 | [Météo-France, *Données climatologiques de base quotidiennes*](https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes) | Daily rainfall, temperatures… per weather station | CSV files per département (used from phase 5) |
 
-Field-level details of the Hub'Eau API are documented as they are explored (phase 1).
+Field-level details of the Hub'Eau API (endpoints, pagination, field mapping) are in
+[`docs/hubeau-api.md`](docs/hubeau-api.md).
 
 ## Glossary
 
@@ -32,8 +33,11 @@ Field-level details of the Hub'Eau API are documented as they are explored (phas
 | `department_code` | `code_departement` | French *département* code: `01`–`19`, `21`–`95`, `2A`, `2B`, `971`–`974`, `976`. `20` was split into `2A`/`2B` in 1976; `975` (Saint-Pierre-et-Miquelon) is not a *département* for Hub'Eau. |
 | `measurement` | *mesure* | One groundwater observation at a station on a date. |
 | `time_series` | *chronique* | The ordered measurements of one station. |
-| `groundwater_level` | `niveau_nappe_eau` | Water level as an altitude, in metres above the national reference (NGF). |
-| `depth_to_water` | `profondeur_nappe` | Distance from the ground surface down to the water, in metres. |
+| `groundwater_level` | `niveau_nappe_eau`, `niveau_eau_ngf` | Water level as an altitude, in metres above the national reference (NGF). |
+| `depth_to_water` | `profondeur_nappe` | Distance from the station's measuring reference (*repère*, usually the top of the borehole casing, a little above the ground) down to the water, in metres. |
+| `ground_elevation` | `altitude_station` | Altitude of the ground at the station, in metres NGF. |
+| `aquifer_codes` | `codes_bdlisa` | Aquifer entities of the national BDLISA reference that a station taps. |
+| `validation_status` | `statut` | How far a measurement has been checked: raw (*brute*) or controlled (*contrôlée*). |
 | `weather_station` | *station météo* | A Météo-France station (phase 5). |
 | `rainfall` | `RR` | Daily precipitation, in millimetres (phase 5). |
 

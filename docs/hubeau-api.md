@@ -1,0 +1,88 @@
+# Hub'Eau piezometry API
+
+Base URL: `https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/`, no key, version `1.4.3` at the
+time of writing. Facts below come from the [documentation](https://hubeau.eaufrance.fr/page/api-piezometrie),
+its [Swagger spec](https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/api-docs), and calls made
+in December 2026. Recorded responses live in `tests/fixtures/hubeau/`. Domain vocabulary is in
+[`CONTEXT.md`](../CONTEXT.md); this page maps the API onto it.
+
+## Endpoints
+
+| Endpoint | Gives | Time step | Depth |
+|---|---|---|---|
+| `/stations` | Monitoring stations, filterable by `code_departement` | – | – |
+| `/chroniques` | The **long historical series** from the national ADES database, updated daily | One value per day (the **daily maximum**) | Whole station history (since 1993 for some stations in 35) |
+| `/chroniques_tr` | **Recent raw data** from telemetered stations only (~1,400 in France) | One value per hour | Rolling window, about 3 months (observed: 2 Sept → 6 Dec 2026) |
+
+`/chroniques` is the source for recharge analysis. `/chroniques_tr` only matters for "what is
+happening right now", and only for some stations: in 35, `02465X0061/F` has it, while
+`02087X0003/F15` does not.
+
+## Useful parameters
+
+- `/stations`: `code_departement` (comma-separated, max 100), `code_bss`, `bss_id`,
+  `nb_mesures_piezo_min` (skip stations without data), `date_recherche` (stations active on a
+  date), `format=json|geojson`.
+- `/chroniques` and `/chroniques_tr`: `code_bss` or `bss_id` (comma-separated, max 200),
+  `date_debut_mesure` / `date_fin_mesure` (`yyyy-MM-dd`), `sort=asc|desc` on the measurement
+  date. **The default order is ascending** (oldest first).
+- Every endpoint: `page`, `size`, and `fields` to trim the payload. `pretty` only indents
+  the JSON: the client must not send it.
+- A URL is limited to 2,083 characters.
+
+## Pagination
+
+- A response is an envelope: `count` (total matches), `first`, `prev`, `next`, `last` (full
+  URLs, `null` when absent), `api_version`, and `data` (the records).
+- HTTP **206** means more pages remain; **200** means the response holds everything.
+- Default `size` is 5,000; the maximum is 20,000. The Swagger spec claims a default of 20:
+  wrong in practice, so always send `size` explicitly.
+- **Depth limit: `page × size` may not exceed 20,000 records.** Past it, the API answers 400.
+  A station series beyond 20,000 values must be split by date range
+  (`date_debut_mesure` / `date_fin_mesure`), not paged further.
+- The client follows `next` until it is `null`, and keeps the `data` of the last page.
+  It never computes page numbers from `count`.
+
+## Fields we keep
+
+Everything not listed is dropped at the adapter boundary (URNs, producer, continuity, `geometry`
+which duplicates `x`/`y`, water-body codes…).
+
+| Endpoint | Hub'Eau field | Glossary name | Notes |
+|---|---|---|---|
+| `/stations` | `code_bss` | `bss_code` | Old-format identifier, used as the key by every endpoint. |
+| | `bss_id` | `bss_id` | New-format national identifier (`BSS000TPNY`). |
+| | `code_departement` | `department_code` | |
+| | `code_commune_insee`, `nom_commune` | `municipality_code`, `municipality_name` | |
+| | `x`, `y` | `longitude`, `latitude` | WGS84 degrees. |
+| | `altitude_station` | `ground_elevation` | A **string**; `"-999.0"` means unknown. |
+| | `date_debut_mesure`, `date_fin_mesure` | `first_measured_on`, `last_measured_on` | `null` when the station has no data. |
+| | `nb_mesures_piezo` | `measurement_count` | `0` for stations without data. |
+| | `codes_bdlisa` | `aquifer_codes` | BDLISA entities: which aquifer the station taps. |
+| `/chroniques` | `code_bss` | `bss_code` | |
+| | `date_mesure` | `measured_on` | A date (`2026-12-03`). `timestamp_mesure` is redundant and dropped. |
+| | `niveau_nappe_eau` | `groundwater_level` | |
+| | `profondeur_nappe` | `depth_to_water` | |
+| | `statut` | `validation_status` | e.g. *Donnée brute*, *Donnée contrôlée niveau 2*. |
+| | `qualification` | `quality` | e.g. *Correcte*, *Non qualifié*. |
+| `/chroniques_tr` | `code_bss` | `bss_code` | |
+| | `date_mesure` | `measured_at` | An ISO datetime in UTC (`2026-12-06T08:00:00Z`). |
+| | `niveau_eau_ngf` | `groundwater_level` | Same concept as `niveau_nappe_eau`, different name. |
+| | `profondeur_nappe` | `depth_to_water` | |
+
+## Quirks and open questions (for #11 to #13)
+
+- **Stations without data.** 13 of the first 20 stations in 35 have `nb_mesures_piezo: 0` and
+  `null` dates; others stopped long ago (`03514X0081/PZ`, last value in 2012). Filter at the
+  source (`nb_mesures_piezo_min=1`) or keep them and decide in the domain?
+- **`ground_elevation` sentinel.** Parse `"-999.0"` to `None` in the adapter, so the domain
+  never sees a fake altitude.
+- **One concept, two shapes.** `/chroniques` gives a daily maximum on a date; `/chroniques_tr`
+  gives an hourly value at a datetime. Are they the same `measurement` type, or two?
+- **Late data.** `count` for `02465X0061/F` grew from 7,855 to 7,858 in a day, while the last
+  date did not move: values can arrive or be corrected after the fact. An incremental import
+  that resumes "from the last known date" would miss them.
+- **Data status changes.** A value starts as *Donnée brute* and may later become *contrôlée*,
+  possibly with a different level. Re-import a recent window on each run?
+- **Long series.** `03884X0021/TF1PR` has 10,657 values, under the 20,000 limit today. Split
+  by date range from the start, or only when `count` exceeds it?

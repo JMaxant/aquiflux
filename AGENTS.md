@@ -55,7 +55,8 @@ Domain context and vocabulary are in [`CONTEXT.md`](CONTEXT.md). Architecture is
 ## Conventions
 
 - **English everywhere**: code, comments, commits, docs, issues. Hub'Eau / Météo-France field
-  names are mapped to English names in `CONTEXT.md`.
+  names are mapped to English names in `docs/hubeau-api.md`, using the vocabulary of
+  `CONTEXT.md`.
 - Type hints everywhere, checked by mypy.
 - Python runs natively through uv, from the project's `.venv`; backing services (PostgreSQL,
   Elasticsearch) run in Docker Compose. Everyday commands go through
