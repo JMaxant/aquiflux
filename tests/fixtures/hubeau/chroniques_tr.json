@@ -1,0 +1,80 @@
+{
+  "count": 2305,
+  "first": "https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/chroniques_tr?code_bss=02465X0061/F&sort=desc&pretty&page=1&size=5",
+  "last": "https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/chroniques_tr?code_bss=02465X0061/F&sort=desc&pretty&page=461&size=5",
+  "prev": null,
+  "next": "https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/chroniques_tr?code_bss=02465X0061/F&sort=desc&pretty&page=2&size=5",
+  "api_version": "1.4.3",
+  "data": [
+    {
+      "code_bss": "02465X0061/F",
+      "urn_bss": "http://services.ades.eaufrance.fr/pointeau/02465X0061/F",
+      "timestamp_mesure": 1796544000000,
+      "niveau_eau_ngf": 76.21,
+      "longitude": -1.7625328612,
+      "latitude": 48.4677691422,
+      "bss_id": "BSS000TPNY",
+      "altitude_station": 85.0,
+      "altitude_repere": 85.15,
+      "date_mesure": "2026-12-06T08:00:00Z",
+      "profondeur_nappe": 8.94,
+      "date_maj": "2026-12-06"
+    },
+    {
+      "code_bss": "02465X0061/F",
+      "urn_bss": "http://services.ades.eaufrance.fr/pointeau/02465X0061/F",
+      "timestamp_mesure": 1796540400000,
+      "niveau_eau_ngf": 76.21,
+      "longitude": -1.7625328612,
+      "latitude": 48.4677691422,
+      "bss_id": "BSS000TPNY",
+      "altitude_station": 85.0,
+      "altitude_repere": 85.15,
+      "date_mesure": "2026-12-06T07:00:00Z",
+      "profondeur_nappe": 8.94,
+      "date_maj": "2026-12-06"
+    },
+    {
+      "code_bss": "02465X0061/F",
+      "urn_bss": "http://services.ades.eaufrance.fr/pointeau/02465X0061/F",
+      "timestamp_mesure": 1796536800000,
+      "niveau_eau_ngf": 76.21,
+      "longitude": -1.7625328612,
+      "latitude": 48.4677691422,
+      "bss_id": "BSS000TPNY",
+      "altitude_station": 85.0,
+      "altitude_repere": 85.15,
+      "date_mesure": "2026-12-06T06:00:00Z",
+      "profondeur_nappe": 8.94,
+      "date_maj": "2026-12-06"
+    },
+    {
+      "code_bss": "02465X0061/F",
+      "urn_bss": "http://services.ades.eaufrance.fr/pointeau/02465X0061/F",
+      "timestamp_mesure": 1796533200000,
+      "niveau_eau_ngf": 76.21,
+      "longitude": -1.7625328612,
+      "latitude": 48.4677691422,
+      "bss_id": "BSS000TPNY",
+      "altitude_station": 85.0,
+      "altitude_repere": 85.15,
+      "date_mesure": "2026-12-06T05:00:00Z",
+      "profondeur_nappe": 8.94,
+      "date_maj": "2026-12-06"
+    },
+    {
+      "code_bss": "02465X0061/F",
+      "urn_bss": "http://services.ades.eaufrance.fr/pointeau/02465X0061/F",
+      "timestamp_mesure": 1796529600000,
+      "niveau_eau_ngf": 76.21,
+      "longitude": -1.7625328612,
+      "latitude": 48.4677691422,
+      "bss_id": "BSS000TPNY",
+      "altitude_station": 85.0,
+      "altitude_repere": 85.15,
+      "date_mesure": "2026-12-06T04:00:00Z",
+      "profondeur_nappe": 8.94,
+      "date_maj": "2026-12-06"
+    }
+  ]
+}

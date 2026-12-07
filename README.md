@@ -43,6 +43,7 @@ task fix    # apply lint fixes and formatting
 - [`CONTEXT.md`](CONTEXT.md): the domain and its vocabulary
 - [`docs/architecture.md`](docs/architecture.md): how the code is organised
 - [`docs/dev-setup.md`](docs/dev-setup.md): setting up a development environment
+- [`docs/hubeau-api.md`](docs/hubeau-api.md): the Hub'Eau piezometry API, as we use it
 - [`docs/adr/`](docs/adr/): architecture decision records
 - [`docs/learning/`](docs/learning/): learning journal, one page per phase
 
