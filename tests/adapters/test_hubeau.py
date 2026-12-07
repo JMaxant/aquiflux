@@ -1,36 +1,15 @@
-import json
-from collections.abc import Callable
 from pathlib import Path
-
-import pytest
 
 from aquiflux.adapters.hubeau import HubeauPage
 
 
-@pytest.fixture
-def hubeau_json() -> Callable[[str], dict[str, str]]:
-    def loader(filename: str) -> dict[str, str]:
-        file_path = Path(__file__).parent.parent / "fixtures" / "hubeau" / filename
-        with file_path.open("r") as file:
-            data = json.load(file)
-            assert isinstance(data, dict), f"Invalid data format in {filename}"
-
-            return data
-
-    return loader
+def load_fixture(filename: str) -> str:
+    file_path = Path(__file__).parent.parent / "fixtures" / "hubeau" / filename
+    return file_path.read_text(encoding="utf-8")
 
 
-def test_hubeau_json_fixtures_load(
-    hubeau_json: Callable[[str], dict[str, str]],
-) -> None:
-    data = hubeau_json("chroniques.json")
-    assert "data" in data
-
-
-def test_hubeau_chroniques_model_validity(
-    hubeau_json: Callable[[str], dict[str, str]],
-) -> None:
-    page = HubeauPage.model_validate(hubeau_json("chroniques.json"))
+def test_chroniques_page_parses_groundwater_level() -> None:
+    page = HubeauPage.model_validate_json(load_fixture("chroniques.json"))
     first_item = page.data[0]
 
     assert first_item.groundwater_level == 75.88
