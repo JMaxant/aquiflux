@@ -32,10 +32,14 @@ def test_chroniques_page_parses_measured_on(
 @pytest.mark.parametrize(
     ("property_name", "expected"),
     [
-        pytest.param("bss_code", "02465X0061/F"),
-        pytest.param("depth_to_water", 9.27),
-        pytest.param("validation_status", "Donnée contrôlée niveau 2"),
-        pytest.param("quality", "Correcte"),
+        pytest.param("bss_code", "02465X0061/F", id="bss-code-alias"),
+        pytest.param("depth_to_water", 9.27, id="depth-to-water-alias"),
+        pytest.param(
+            "validation_status",
+            "Donnée contrôlée niveau 2",
+            id="validation-status-alias",
+        ),
+        pytest.param("quality", "Correcte", id="quality-status"),
     ],
 )
 def test_chroniques_fields_parses_aliased_fields(
