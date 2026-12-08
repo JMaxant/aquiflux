@@ -36,7 +36,7 @@ Every Python tool runs through `uv run --locked`, so it uses the versions pinned
 |-------------|-----------------------------------------------------------------|
 | `task qa`   | Every check, fail-fast: format check, lint (ruff, mypy), tests |
 | `task fix`  | Applies ruff lint fixes and formatting                         |
-| `task test` | Runs the test suite (pytest)                                   |
+| `task test` | Runs the test suite (pytest); extra pytest options go after `--`, e.g. `task test -- -v -k station` |
 | `task lint` | Runs ruff and mypy                                             |
 | `task fmt`  | Checks formatting without changing files                       |
 | `task sync` | Reinstalls dependencies from `uv.lock`                         |

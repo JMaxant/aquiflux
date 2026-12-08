@@ -62,8 +62,8 @@ tasks:
   qa:tests:
     requires:
       vars: [RUN]
-    desc: "Executes unit tests"
+    desc: "Executes unit tests. Use task test -- -v for verbose mode."
     aliases:
       - test
     cmds:
-      - "{{.RUN}} pytest"
+      - "{{.RUN}} pytest {{.CLI_ARGS}}"
