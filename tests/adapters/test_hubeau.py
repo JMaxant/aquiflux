@@ -16,7 +16,7 @@ from aquiflux.adapters.hubeau import (
 )
 
 _VALID_MEASUREMENT = {
-    "code_bss": "string",
+    "code_bss": "02465X0061/F",
     "date_mesure": "2025-02-17",
     "niveau_nappe_eau": 75.88,
     "profondeur_nappe": 9.27,
@@ -34,7 +34,7 @@ _VALID_STATION = {
     "y": 48.599214301,
     "codes_bdlisa": ["173AA11"],
     "bss_id": "BSS000TPJK",
-    "nb_mesures_piezo": 0,
+    "nb_mesures_piezo": 2,
     "code_departement": "35",
     "altitude_station": "6.64",
 }

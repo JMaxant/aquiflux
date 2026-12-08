@@ -62,7 +62,13 @@ tasks:
   qa:tests:
     requires:
       vars: [RUN]
-    desc: "Executes unit tests. Use task test -- -v for verbose mode."
+    desc: "Executes unit tests."
+    summary: |
+      Executes unit tests with pytest.
+      Allows CLI_ARGS for pytest options after --.
+      Usage:
+        - task test (uv run --locked pytest)
+        - task test -- -v (uv run --locked pytest -v)
     aliases:
       - test
     cmds:
