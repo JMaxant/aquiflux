@@ -77,6 +77,9 @@ which duplicates `x`/`y`, water-body codes…).
   source (`nb_mesures_piezo_min=1`) or keep them and decide in the domain?
 - **`ground_elevation` sentinel.** Parse `"-999.0"` to `None` in the adapter, so the domain
   never sees a fake altitude.
+- **Missing aquifer codes.** In the 35 fixture, `codes_bdlisa` is `null` for 9 stations out of
+  20 and never `[]`. The adapter keeps both as received (`None` and `[]`); whether the domain
+  tells "unknown" from "none" is decided in #14.
 - **One concept, two shapes.** `/chroniques` gives a daily maximum on a date; `/chroniques_tr`
   gives an hourly value at a datetime. Are they the same `measurement` type, or two?
 - **Late data.** `count` for `02465X0061/F` grew from 7,855 to 7,858 in a day, while the last

@@ -3,7 +3,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, Field
 
-_UNKOWN_ELEVATION_VALUE = -999.0
+_UNKNOWN_ELEVATION_VALUE = -999.0
 
 
 class HubeauMeasurement(BaseModel):
@@ -16,7 +16,7 @@ class HubeauMeasurement(BaseModel):
 
 
 def _unknown_elevation_to_none(value: float | None) -> float | None:
-    if value == _UNKOWN_ELEVATION_VALUE:
+    if value == _UNKNOWN_ELEVATION_VALUE:
         return None
     return value
 

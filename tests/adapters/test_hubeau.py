@@ -2,7 +2,6 @@ import json
 from collections.abc import Mapping
 from datetime import date
 from pathlib import Path
-from typing import Any
 
 import pydantic
 import pytest
@@ -21,6 +20,21 @@ _VALID_MEASUREMENT = {
     "profondeur_nappe": 9.27,
     "statut": "Donnée contrôlée niveau 2",
     "qualification": "Correcte",
+}
+
+_VALID_STATION = {
+    "code_bss": "02463X0586/F11",
+    "date_debut_mesure": "2025-01-01",
+    "date_fin_mesure": "2025-12-31",
+    "code_commune_insee": "35270",
+    "nom_commune": "Saint-Georges-de-Gréhaigne",
+    "x": -1.537772755,
+    "y": 48.599214301,
+    "codes_bdlisa": ["173AA11"],
+    "bss_id": "BSS000TPJK",
+    "nb_mesures_piezo": 0,
+    "code_departement": "35",
+    "altitude_station": "6.64",
 }
 
 
@@ -132,6 +146,39 @@ def first_station() -> HubeauStation:
     ],
 )
 def test_station_page_parses_station_fields(
-    first_station: HubeauStation, field_name: str, expected: Any
+    first_station: HubeauStation, field_name: str, expected: object
 ) -> None:
     assert getattr(first_station, field_name) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        pytest.param("6.64", 6.64, id="elevation-float-value"),
+        pytest.param("-999.0", None, id="elevation-unknown-value"),
+        pytest.param(None, None, id="elevation-none-value"),
+    ],
+)
+def test_station_parses_ground_elevation(
+    value: str | None, expected: float | None
+) -> None:
+    station = HubeauStation.model_validate(
+        {**_VALID_STATION, "altitude_station": value}
+    )
+    assert station.ground_elevation == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        pytest.param(
+            ["173AA11", "ABCDEF"], ["173AA11", "ABCDEF"], id="aquifer-codes-str-list"
+        ),
+        pytest.param(None, None, id="aquifer-codes-none-is-none"),
+    ],
+)
+def test_station_parses_aquifer_codes(
+    value: list[str] | None, expected: list[str] | None
+) -> None:
+    station = HubeauStation.model_validate({**_VALID_STATION, "codes_bdlisa": value})
+    assert station.aquifer_codes == expected
