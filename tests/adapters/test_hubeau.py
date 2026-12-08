@@ -2,6 +2,7 @@ import json
 from collections.abc import Mapping
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import pydantic
 import pytest
@@ -9,6 +10,8 @@ import pytest
 from aquiflux.adapters.hubeau import (
     HubeauMeasurement,
     HubeauMeasurementPage,
+    HubeauStation,
+    HubeauStationPage,
 )
 
 _VALID_MEASUREMENT = {
@@ -99,3 +102,36 @@ def test_chroniques_page_accepts_valid_payload() -> None:
 def test_chroniques_page_rejects_invalid_payload(value: str) -> None:
     with pytest.raises(pydantic.ValidationError):
         HubeauMeasurementPage.model_validate_json(value)
+
+
+@pytest.fixture
+def first_station() -> HubeauStation:
+    page = HubeauStationPage.model_validate_json(load_fixture("stations.json"))
+    return page.data[0]
+
+
+@pytest.mark.parametrize(
+    ("field_name", "expected"),
+    [
+        pytest.param("bss_code", "02463X0586/F11", id="bss-code-expected"),
+        pytest.param("bss_id", "BSS000TPJK", id="bss-id-expected"),
+        pytest.param("department_code", "35", id="department-code-expected"),
+        pytest.param("municipality_code", "35270", id="municipality-code-expected"),
+        pytest.param(
+            "municipality_name",
+            "Saint-Georges-de-Gréhaigne",
+            id="municipality-name-expected",
+        ),
+        pytest.param("longitude", -1.537772755, id="longitude-expected"),
+        pytest.param("latitude", 48.599214301, id="latitude-expected"),
+        pytest.param("ground_elevation", None, id="ground-elevation-expected"),
+        pytest.param("first_measured_on", None, id="first-measured-expected"),
+        pytest.param("last_measured_on", None, id="last-measured-expected"),
+        pytest.param("measurement_count", 0, id="measurement-count-expected"),
+        pytest.param("aquifer_codes", ["173AA11"], id="aquifer-code-expected"),
+    ],
+)
+def test_station_page_parses_station_fields(
+    first_station: HubeauStation, field_name: str, expected: Any
+) -> None:
+    assert getattr(first_station, field_name) == expected
