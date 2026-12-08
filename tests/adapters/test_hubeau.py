@@ -1,6 +1,6 @@
 import json
 from collections.abc import Mapping
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pydantic
@@ -9,6 +9,8 @@ import pytest
 from aquiflux.adapters.hubeau import (
     HubeauMeasurement,
     HubeauMeasurementPage,
+    HubeauRealtimeMeasurement,
+    HubeauRealtimeMeasurementPage,
     HubeauStation,
     HubeauStationPage,
 )
@@ -35,6 +37,13 @@ _VALID_STATION = {
     "nb_mesures_piezo": 0,
     "code_departement": "35",
     "altitude_station": "6.64",
+}
+
+_VALID_REALTIME_MEASUREMENT = {
+    "code_bss": "02465X0061/F",
+    "niveau_eau_ngf": 76.21,
+    "profondeur_nappe": 8.94,
+    "date_mesure": "2026-12-06T08:00:00Z",
 }
 
 
@@ -182,3 +191,39 @@ def test_station_parses_aquifer_codes(
 ) -> None:
     station = HubeauStation.model_validate({**_VALID_STATION, "codes_bdlisa": value})
     assert station.aquifer_codes == expected
+
+
+@pytest.fixture
+def first_realtime_measurement() -> HubeauRealtimeMeasurement:
+    page = HubeauRealtimeMeasurementPage.model_validate_json(
+        load_fixture("chroniques_tr.json")
+    )
+    return page.data[0]
+
+
+@pytest.mark.parametrize(
+    ("field_name", "expected"),
+    [
+        pytest.param("bss_code", "02465X0061/F", id="bss-code-expected"),
+        pytest.param(
+            "measured_at",
+            datetime(2026, 12, 6, 8, 0, tzinfo=UTC),
+            id="measured-at-expected",
+        ),
+        pytest.param("groundwater_level", 76.21, id="groundwater-level-expected"),
+        pytest.param("depth_to_water", 8.94, id="depth-to-water-expected"),
+    ],
+)
+def test_chroniques_tr_parses_fields(
+    first_realtime_measurement: HubeauRealtimeMeasurement,
+    field_name: str,
+    expected: object,
+) -> None:
+    assert getattr(first_realtime_measurement, field_name) == expected
+
+
+def test_chroniques_tr_measured_at_fails_without_timezone() -> None:
+    with pytest.raises(pydantic.ValidationError, match=r"timezone"):
+        HubeauRealtimeMeasurement.model_validate(
+            {**_VALID_REALTIME_MEASUREMENT, "date_mesure": "2026-12-06T08:00:00"}
+        )

@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
 
 _UNKNOWN_ELEVATION_VALUE = -999.0
 
@@ -38,9 +38,17 @@ class HubeauStation(BaseModel):
     aquifer_codes: list[str] | None = Field(alias="codes_bdlisa")
 
 
+class HubeauRealtimeMeasurement(BaseModel):
+    bss_code: str = Field(alias="code_bss")
+    measured_at: AwareDatetime = Field(alias="date_mesure")
+    groundwater_level: float = Field(alias="niveau_eau_ngf")
+    depth_to_water: float = Field(alias="profondeur_nappe")
+
+
 class HubeauPage[T: BaseModel](BaseModel):
     data: list[T]
 
 
 HubeauMeasurementPage = HubeauPage[HubeauMeasurement]
 HubeauStationPage = HubeauPage[HubeauStation]
+HubeauRealtimeMeasurementPage = HubeauPage[HubeauRealtimeMeasurement]
