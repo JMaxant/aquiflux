@@ -74,6 +74,8 @@ Defined in `Taskfile.dist.yml`; every Python tool runs through `uv run --locked`
   dependencies only).
 - `task qa`: every check, in fail-fast order: `fmt` (format check), `lint` (ruff, mypy), `test`.
 - `task fix`: apply ruff fixes and formatting (`lint:fix`, `fmt:fix`). Never run in CI.
+- `task test -- <pytest options>`: run the tests only; options after `--` go to pytest
+  (e.g. `task test -- -v -k station`).
 
 Check tasks never modify files; `*:fix` tasks do.
 
