@@ -12,5 +12,8 @@ class HubeauMeasurement(BaseModel):
     quality: str = Field(alias="qualification")
 
 
-class HubeauPage(BaseModel):
-    data: list[HubeauMeasurement]
+class HubeauPage[T: BaseModel](BaseModel):
+    data: list[T]
+
+
+HubeauMeasurementPage = HubeauPage[HubeauMeasurement]

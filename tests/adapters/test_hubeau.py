@@ -6,7 +6,10 @@ from pathlib import Path
 import pydantic
 import pytest
 
-from aquiflux.adapters.hubeau import HubeauMeasurement, HubeauPage
+from aquiflux.adapters.hubeau import (
+    HubeauMeasurement,
+    HubeauMeasurementPage,
+)
 
 _VALID_MEASUREMENT = {
     "code_bss": "string",
@@ -25,7 +28,7 @@ def load_fixture(filename: str) -> str:
 
 @pytest.fixture
 def first_measurement() -> HubeauMeasurement:
-    page = HubeauPage.model_validate_json(load_fixture("chroniques.json"))
+    page = HubeauMeasurementPage.model_validate_json(load_fixture("chroniques.json"))
     return page.data[0]
 
 
@@ -63,7 +66,9 @@ def test_chroniques_page_parses_aliased_fields(
 
 
 def test_chroniques_page_parses_empty_response() -> None:
-    page = HubeauPage.model_validate_json(load_fixture("chroniques_empty.json"))
+    page = HubeauMeasurementPage.model_validate_json(
+        load_fixture("chroniques_empty.json")
+    )
     assert page.data == []
 
 
@@ -72,7 +77,7 @@ def as_page_json(measurement: Mapping[str, object]) -> str:
 
 
 def test_chroniques_page_accepts_valid_payload() -> None:
-    HubeauPage.model_validate_json(as_page_json(_VALID_MEASUREMENT))
+    HubeauMeasurementPage.model_validate_json(as_page_json(_VALID_MEASUREMENT))
 
 
 @pytest.mark.parametrize(
@@ -93,4 +98,4 @@ def test_chroniques_page_accepts_valid_payload() -> None:
 )
 def test_chroniques_page_rejects_invalid_payload(value: str) -> None:
     with pytest.raises(pydantic.ValidationError):
-        HubeauPage.model_validate_json(value)
+        HubeauMeasurementPage.model_validate_json(value)
