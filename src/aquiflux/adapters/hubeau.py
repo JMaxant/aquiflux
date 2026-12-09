@@ -1,9 +1,13 @@
 from datetime import date
 from typing import Annotated
 
+from httpx import Client
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
 
+from aquiflux.domain.department_code import DepartmentCode
+
 _UNKNOWN_ELEVATION_VALUE = -999.0
+_PAGE_SIZE = 5000
 
 
 class HubeauMeasurement(BaseModel):
@@ -52,3 +56,20 @@ class HubeauPage[T: BaseModel](BaseModel):
 HubeauMeasurementPage = HubeauPage[HubeauMeasurement]
 HubeauStationPage = HubeauPage[HubeauStation]
 HubeauRealtimeMeasurementPage = HubeauPage[HubeauRealtimeMeasurement]
+
+
+def fetch_stations_by_department(
+    client: Client, department: DepartmentCode
+) -> list[HubeauStation]:
+    url = "niveaux_nappes/stations"
+    response = client.get(
+        url,
+        params={
+            "code_departement": str(department),
+            "format": "json",
+            "size": _PAGE_SIZE,
+        },
+    )
+
+    page = HubeauStationPage.model_validate_json(response.content)
+    return page.data
