@@ -97,7 +97,7 @@ def test_chroniques_page_parses_empty_response(
 
 
 def as_page_json(measurement: Mapping[str, object]) -> str:
-    return json.dumps({"data": [measurement]})
+    return json.dumps({"data": [measurement], "next": None})
 
 
 def test_chroniques_page_accepts_valid_payload() -> None:
@@ -227,3 +227,19 @@ def test_chroniques_tr_measured_at_fails_without_timezone() -> None:
         HubeauRealtimeMeasurement.model_validate(
             {**_VALID_REALTIME_MEASUREMENT, "date_mesure": "2026-12-06T08:00:00"}
         )
+
+
+def test_hubeau_page_has_pagination(read_hubeau_json: Callable[[str], str]) -> None:
+    page = HubeauStationPage.model_validate_json(read_hubeau_json("stations.json"))
+    assert (
+        page.next
+        == "https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/stations?code_departement=35&format=json&pretty&page=2&size=20"
+    )
+
+
+def test_hubeau_page_without_pagination(read_hubeau_json: Callable[[str], str]) -> None:
+    page = HubeauStationPage.model_validate_json(
+        read_hubeau_json("stations_last_page.json")
+    )
+
+    assert page.next is None

@@ -1,3 +1,4 @@
+import json
 from datetime import date
 from typing import Annotated
 
@@ -51,6 +52,7 @@ class HubeauRealtimeMeasurement(BaseModel):
 
 class HubeauPage[T: BaseModel](BaseModel):
     data: list[T]
+    next: str | None
 
 
 HubeauMeasurementPage = HubeauPage[HubeauMeasurement]
@@ -71,5 +73,17 @@ def fetch_stations_by_department(
         },
     )
 
-    page = HubeauStationPage.model_validate_json(response.content)
-    return page.data
+    content = json.loads(response.content)
+    page = HubeauStationPage.model_validate(content)
+    stations = page.data
+    while page.next:
+        response = client.get(
+            page.next,
+        )
+        content = json.loads(response.content)
+        page = HubeauStationPage.model_validate(content)
+
+        for station in page.data:
+            stations.append(station)
+
+    return stations

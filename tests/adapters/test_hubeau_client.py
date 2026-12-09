@@ -49,3 +49,29 @@ def test_fetches_single_page_stations(
     ]
 
     assert [station.bss_code for station in stations] == expected_codes
+
+
+def test_fetches_multi_page_stations(
+    read_hubeau_json: Callable[[str], str],
+    httpx_mock: HTTPXMock,
+) -> None:
+    first_page = json.loads(read_hubeau_json("stations.json"))
+    second_page = json.loads(read_hubeau_json("stations_last_page.json"))
+
+    expected_codes = [
+        station["code_bss"] for station in first_page["data"] + second_page["data"]
+    ]
+
+    httpx_mock.add_response(
+        url=f"{_BASE_URL}niveaux_nappes/stations?code_departement=35&format=json&size=5000",
+        json=first_page,
+    )
+    httpx_mock.add_response(
+        url=first_page["next"],
+        json=second_page,
+    )
+
+    with httpx.Client(base_url=_BASE_URL) as client:
+        stations = fetch_stations_by_department(client, DepartmentCode.parse("35"))
+
+    assert [station.bss_code for station in stations] == expected_codes
