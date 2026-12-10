@@ -8,15 +8,16 @@ from aquiflux.adapters.hubeau import fetch_stations_by_department
 from aquiflux.domain.department_code import DepartmentCode
 
 _BASE_URL = "https://hubeau.eaufrance.fr/api/v1/"
+_FIRST_PAGE_URL = f"{_BASE_URL}niveaux_nappes/stations?code_departement=35&size=5000"
 
 
-def test_fetches_empty_stations(
+def test_returns_no_station_when_department_has_none(
     read_hubeau_json: Callable[[str], str],
     httpx_mock: HTTPXMock,
 ) -> None:
     payload = json.loads(read_hubeau_json("stations_empty.json"))
     httpx_mock.add_response(
-        url=f"{_BASE_URL}niveaux_nappes/stations?code_departement=35&format=json&size=5000",
+        url=_FIRST_PAGE_URL,
         json=payload,
     )
     with httpx.Client(base_url=_BASE_URL) as client:
@@ -25,13 +26,13 @@ def test_fetches_empty_stations(
     assert stations == []
 
 
-def test_fetches_single_page_stations(
+def test_stops_after_first_page_when_next_is_null(
     read_hubeau_json: Callable[[str], str],
     httpx_mock: HTTPXMock,
 ) -> None:
     payload = json.loads(read_hubeau_json("stations_last_page.json"))
     httpx_mock.add_response(
-        url=f"{_BASE_URL}niveaux_nappes/stations?code_departement=35&format=json&size=5000",
+        url=_FIRST_PAGE_URL,
         json=payload,
     )
     with httpx.Client(base_url=_BASE_URL) as client:
@@ -51,7 +52,7 @@ def test_fetches_single_page_stations(
     assert [station.bss_code for station in stations] == expected_codes
 
 
-def test_fetches_multi_page_stations(
+def test_follows_next_and_concatenates_pages(
     read_hubeau_json: Callable[[str], str],
     httpx_mock: HTTPXMock,
 ) -> None:
@@ -63,7 +64,7 @@ def test_fetches_multi_page_stations(
     ]
 
     httpx_mock.add_response(
-        url=f"{_BASE_URL}niveaux_nappes/stations?code_departement=35&format=json&size=5000",
+        url=_FIRST_PAGE_URL,
         json=first_page,
     )
     httpx_mock.add_response(

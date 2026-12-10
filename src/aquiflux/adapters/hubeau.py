@@ -1,8 +1,8 @@
-import json
+from collections.abc import Iterator
 from datetime import date
 from typing import Annotated
 
-from httpx import Client
+from httpx import URL, Client
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
 
 from aquiflux.domain.department_code import DepartmentCode
@@ -60,30 +60,26 @@ HubeauStationPage = HubeauPage[HubeauStation]
 HubeauRealtimeMeasurementPage = HubeauPage[HubeauRealtimeMeasurement]
 
 
+def _iter_stations_pages_data(
+    client: Client,
+    path: str,
+    params: dict[str, str | int],
+) -> Iterator[HubeauStation]:
+    url: URL | str | None = URL(path, params=params)
+    while url is not None:
+        response = client.get(url)
+        page = HubeauStationPage.model_validate_json(response.content)
+        yield from page.data
+        url = page.next
+
+
 def fetch_stations_by_department(
     client: Client, department: DepartmentCode
 ) -> list[HubeauStation]:
-    url = "niveaux_nappes/stations"
-    response = client.get(
-        url,
-        params={
-            "code_departement": str(department),
-            "format": "json",
-            "size": _PAGE_SIZE,
-        },
-    )
+    path = "niveaux_nappes/stations"
+    params: dict[str, str | int] = {
+        "code_departement": department.value,
+        "size": _PAGE_SIZE,
+    }
 
-    content = json.loads(response.content)
-    page = HubeauStationPage.model_validate(content)
-    stations = page.data
-    while page.next:
-        response = client.get(
-            page.next,
-        )
-        content = json.loads(response.content)
-        page = HubeauStationPage.model_validate(content)
-
-        for station in page.data:
-            stations.append(station)
-
-    return stations
+    return list(_iter_stations_pages_data(client, path, params))
