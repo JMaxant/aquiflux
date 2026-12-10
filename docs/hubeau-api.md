@@ -49,7 +49,7 @@ happening right now", and only for some stations: in 35, `02465X0061/F` has it, 
 - Any `httpx.HTTPError` (error status or transport failure, such as a timeout) is re-raised as
   `HubeauError`, with the httpx error as its `__cause__`. Its message names the failing URL,
   which a transport error alone does not.
-- A malformed payload still surfaces as a Pydantic `ValidationError`: not wrapped yet.
+- A malformed payload still surfaces as a Pydantic `ValidationError`: not wrapped yet (#30).
 
 ## Fields we keep
 

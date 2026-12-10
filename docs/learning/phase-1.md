@@ -24,9 +24,16 @@
 * Naming: `_private`, `UPPER_CONSTANT`, `CapWords` for classes and aliases, `x_to_y` converters, singular noun adjuncts (`MeasurementPage`)
 * Pydantic validators: `Annotated[T, AfterValidator(f)]`; after = value already converted, before = raw input
 * `pytest.param(..., id=...)`
+* usage of http_mock to :
+* * add payloads or exceptions to mocked requests
+* * test requests per URL (providing a url param to .add_response) or any request (no param in .add_response)
 
 ### What surprised me or what I got wrong:
 * Pydantic validates the whole page: one `null` in station 14 broke the fixture for station 0
+* httpx **does not** raise exception on http error (4xx/5xx), unlike Guzzle (more akin to go on the matter, where the error is the developer responsibility to handle)
+* * Use `response.raise_for_status()` to raise exceptions/errors
+* * does however raise error on transport failures (timeout, connection refused)
+* *(draft, to rewrite)* httpx does **not** raise on 4xx/5xx: an error status is a normal response, and
 
 ### Open questions
 * When to split `adapters/hubeau.py` into a package
