@@ -1,9 +1,14 @@
+from collections.abc import Iterator
 from datetime import date
 from typing import Annotated
 
+from httpx import URL, Client, HTTPError
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
 
+from aquiflux.domain.department_code import DepartmentCode
+
 _UNKNOWN_ELEVATION_VALUE = -999.0
+_PAGE_SIZE = 5000
 
 
 class HubeauMeasurement(BaseModel):
@@ -47,8 +52,45 @@ class HubeauRealtimeMeasurement(BaseModel):
 
 class HubeauPage[T: BaseModel](BaseModel):
     data: list[T]
+    next: str | None
 
 
 HubeauMeasurementPage = HubeauPage[HubeauMeasurement]
 HubeauStationPage = HubeauPage[HubeauStation]
 HubeauRealtimeMeasurementPage = HubeauPage[HubeauRealtimeMeasurement]
+
+
+class HubeauError(Exception):
+    """Raised when a Hub'Eau request failed: network error or error status."""
+
+
+def _iter_stations_pages_data(
+    client: Client,
+    path: str,
+    params: dict[str, str | int],
+) -> Iterator[HubeauStation]:
+    url: URL | str | None = URL(path, params=params)
+    while url is not None:
+        try:
+            response = client.get(url)
+            response.raise_for_status()
+        except HTTPError as exc:
+            raise HubeauError(
+                f"Hub'Eau request to {exc.request.url} failed: {exc}"
+            ) from exc
+
+        page = HubeauStationPage.model_validate_json(response.content)
+        yield from page.data
+        url = page.next
+
+
+def fetch_stations_by_department(
+    client: Client, department: DepartmentCode
+) -> list[HubeauStation]:
+    path = "niveaux_nappes/stations"
+    params: dict[str, str | int] = {
+        "code_departement": department.value,
+        "size": _PAGE_SIZE,
+    }
+
+    return list(_iter_stations_pages_data(client, path, params))

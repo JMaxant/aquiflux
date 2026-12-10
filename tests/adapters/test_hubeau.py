@@ -1,7 +1,6 @@
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime
-from pathlib import Path
 
 import pydantic
 import pytest
@@ -47,14 +46,11 @@ _VALID_REALTIME_MEASUREMENT = {
 }
 
 
-def load_fixture(filename: str) -> str:
-    file_path = Path(__file__).parent.parent / "fixtures" / "hubeau" / filename
-    return file_path.read_text(encoding="utf-8")
-
-
 @pytest.fixture
-def first_measurement() -> HubeauMeasurement:
-    page = HubeauMeasurementPage.model_validate_json(load_fixture("chroniques.json"))
+def first_measurement(read_hubeau_json: Callable[[str], str]) -> HubeauMeasurement:
+    page = HubeauMeasurementPage.model_validate_json(
+        read_hubeau_json("chroniques.json")
+    )
     return page.data[0]
 
 
@@ -91,15 +87,17 @@ def test_chroniques_page_parses_aliased_fields(
     assert getattr(first_measurement, property_name) == expected
 
 
-def test_chroniques_page_parses_empty_response() -> None:
+def test_chroniques_page_parses_empty_response(
+    read_hubeau_json: Callable[[str], str],
+) -> None:
     page = HubeauMeasurementPage.model_validate_json(
-        load_fixture("chroniques_empty.json")
+        read_hubeau_json("chroniques_empty.json")
     )
     assert page.data == []
 
 
 def as_page_json(measurement: Mapping[str, object]) -> str:
-    return json.dumps({"data": [measurement]})
+    return json.dumps({"data": [measurement], "next": None})
 
 
 def test_chroniques_page_accepts_valid_payload() -> None:
@@ -128,8 +126,8 @@ def test_chroniques_page_rejects_invalid_payload(value: str) -> None:
 
 
 @pytest.fixture
-def first_station() -> HubeauStation:
-    page = HubeauStationPage.model_validate_json(load_fixture("stations.json"))
+def first_station(read_hubeau_json: Callable[[str], str]) -> HubeauStation:
+    page = HubeauStationPage.model_validate_json(read_hubeau_json("stations.json"))
     return page.data[0]
 
 
@@ -194,9 +192,11 @@ def test_station_parses_aquifer_codes(
 
 
 @pytest.fixture
-def first_realtime_measurement() -> HubeauRealtimeMeasurement:
+def first_realtime_measurement(
+    read_hubeau_json: Callable[[str], str],
+) -> HubeauRealtimeMeasurement:
     page = HubeauRealtimeMeasurementPage.model_validate_json(
-        load_fixture("chroniques_tr.json")
+        read_hubeau_json("chroniques_tr.json")
     )
     return page.data[0]
 
@@ -227,3 +227,19 @@ def test_chroniques_tr_measured_at_fails_without_timezone() -> None:
         HubeauRealtimeMeasurement.model_validate(
             {**_VALID_REALTIME_MEASUREMENT, "date_mesure": "2026-12-06T08:00:00"}
         )
+
+
+def test_hubeau_page_has_pagination(read_hubeau_json: Callable[[str], str]) -> None:
+    page = HubeauStationPage.model_validate_json(read_hubeau_json("stations.json"))
+    assert (
+        page.next
+        == "https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/stations?code_departement=35&format=json&pretty&page=2&size=20"
+    )
+
+
+def test_hubeau_page_without_pagination(read_hubeau_json: Callable[[str], str]) -> None:
+    page = HubeauStationPage.model_validate_json(
+        read_hubeau_json("stations_last_page.json")
+    )
+
+    assert page.next is None
