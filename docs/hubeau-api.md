@@ -22,7 +22,7 @@ happening right now", and only for some stations: in 35, `02465X0061/F` has it, 
 
 - `/stations`: `code_departement` (comma-separated, max 100), `code_bss`, `bss_id`,
   `nb_mesures_piezo_min` (skip stations without data), `date_recherche` (stations active on a
-  date), `format=json|geojson`.
+  date), `format=json|geojson` (`json` is the default: the client does not send it).
 - `/chroniques` and `/chroniques_tr`: `code_bss` or `bss_id` (comma-separated, max 200),
   `date_debut_mesure` / `date_fin_mesure` (`yyyy-MM-dd`), `sort=asc|desc` on the measurement
   date. **The default order is ascending** (oldest first).
@@ -42,6 +42,14 @@ happening right now", and only for some stations: in 35, `02465X0061/F` has it, 
   (`date_debut_mesure` / `date_fin_mesure`), not paged further.
 - The client follows `next` until it is `null`, and keeps the `data` of the last page.
   It never computes page numbers from `count`.
+
+## Errors
+
+- httpx does not raise on 4xx/5xx by itself: the client calls `raise_for_status()`.
+- Any `httpx.HTTPError` (error status or transport failure, such as a timeout) is re-raised as
+  `HubeauError`, with the httpx error as its `__cause__`. Its message names the failing URL,
+  which a transport error alone does not.
+- A malformed payload still surfaces as a Pydantic `ValidationError`: not wrapped yet.
 
 ## Fields we keep
 

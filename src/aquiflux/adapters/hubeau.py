@@ -2,7 +2,7 @@ from collections.abc import Iterator
 from datetime import date
 from typing import Annotated
 
-from httpx import URL, Client
+from httpx import URL, Client, HTTPError
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
 
 from aquiflux.domain.department_code import DepartmentCode
@@ -60,6 +60,10 @@ HubeauStationPage = HubeauPage[HubeauStation]
 HubeauRealtimeMeasurementPage = HubeauPage[HubeauRealtimeMeasurement]
 
 
+class HubeauError(Exception):
+    """Raised when a Hub'Eau request failed: network error or error status."""
+
+
 def _iter_stations_pages_data(
     client: Client,
     path: str,
@@ -67,7 +71,14 @@ def _iter_stations_pages_data(
 ) -> Iterator[HubeauStation]:
     url: URL | str | None = URL(path, params=params)
     while url is not None:
-        response = client.get(url)
+        try:
+            response = client.get(url)
+            response.raise_for_status()
+        except HTTPError as exc:
+            raise HubeauError(
+                f"Hub'Eau request to {exc.request.url} failed: {exc}"
+            ) from exc
+
         page = HubeauStationPage.model_validate_json(response.content)
         yield from page.data
         url = page.next
