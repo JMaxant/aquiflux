@@ -5,6 +5,7 @@ from typing import Annotated
 from httpx import URL, Client, HTTPError
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
 
+from aquiflux.domain.bss_id import BssId
 from aquiflux.domain.department_code import DepartmentCode
 
 _UNKNOWN_ELEVATION_VALUE = -999.0
@@ -13,6 +14,7 @@ _PAGE_SIZE = 5000
 
 class HubeauMeasurement(BaseModel):
     bss_code: str = Field(alias="code_bss")
+    bss_id: str
     measured_on: date = Field(alias="date_mesure")
     groundwater_level: float = Field(alias="niveau_nappe_eau")
     depth_to_water: float = Field(alias="profondeur_nappe")
@@ -95,3 +97,13 @@ def fetch_stations_by_department(
     }
 
     return list(_iter_pages_data(client, path, params, HubeauStationPage))
+
+
+def fetch_measurements_by_date_range(
+    client: Client,
+    station: BssId,
+    *,
+    start: date | None = None,
+    end: date | None = None,
+) -> list[HubeauMeasurement]:
+    raise NotImplementedError

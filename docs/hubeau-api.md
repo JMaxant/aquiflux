@@ -98,6 +98,7 @@ which duplicates `x`/`y`, water-body codes…).
 | | `nb_mesures_piezo` | `measurement_count` | `0` for stations without data. |
 | | `codes_bdlisa` | `aquifer_codes` | BDLISA entities: which aquifer the station taps. |
 | `/chroniques` | `code_bss` | `bss_code` | |
+| | `bss_id` | `bss_id` | Also the query parameter the client filters on (ADR 0007). |
 | | `date_mesure` | `measured_on` | A date (`2026-12-03`). `timestamp_mesure` is redundant and dropped. |
 | | `niveau_nappe_eau` | `groundwater_level` | |
 | | `profondeur_nappe` | `depth_to_water` | |

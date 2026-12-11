@@ -16,6 +16,7 @@ from aquiflux.adapters.hubeau import (
 
 _VALID_MEASUREMENT = {
     "code_bss": "02465X0061/F",
+    "bss_id": "BSS000TPNY",
     "date_mesure": "2025-02-17",
     "niveau_nappe_eau": 75.88,
     "profondeur_nappe": 9.27,
@@ -70,6 +71,7 @@ def test_chroniques_page_parses_measured_on(
     ("property_name", "expected"),
     [
         pytest.param("bss_code", "02465X0061/F", id="bss-code-alias"),
+        pytest.param("bss_id", "BSS000TPNY", id="bss-id"),
         pytest.param("depth_to_water", 9.27, id="depth-to-water-alias"),
         pytest.param(
             "validation_status",
