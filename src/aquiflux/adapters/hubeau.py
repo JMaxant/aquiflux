@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from datetime import date
 from typing import Annotated
 
@@ -69,7 +69,7 @@ class HubeauError(Exception):
 def _iter_pages_data[T: BaseModel](
     client: Client,
     path: str,
-    params: dict[str, str | int],
+    params: Mapping[str, str | int],
     page_type: type[HubeauPage[T]],
 ) -> Iterator[T]:
     url: URL | str | None = URL(path, params=params)
