@@ -32,9 +32,15 @@ happening right now", and only for some stations: in 35, `02465X0061/F` has it, 
 
 ## BSS identifiers
 
-A station is a well (*ouvrage*) of the *Banque du Sous-Sol* (BSS), run by the BRGM. It carries
-two identifiers, and every endpoint returns and filters on both. Sources: the BRGM notes
-[*Le nouveau code BSS*](https://www.siges.fr/sites/default/files/documents/2025-02/Le%20nouveau%20code%20BSS-novembre%202016.pdf)
+A station is a well (*ouvrage*) of the *Banque du Sous-Sol* (BSS), run by the BRGM, but most
+wells are not stations. The BSS registers every underground work (boreholes, dug wells,
+springs, geotechnical surveys): 851,552 rows in the 2016 correspondence table. Hub'Eau only
+knows the wells monitored for groundwater level in ADES: 23,415 stations (December 2026). In
+Rennes (`35238`), for instance, the table lists about 2,160 wells and `/stations?code_commune=35238`
+returns none. A valid `bss_id` with no Hub'Eau station is therefore normal, not an error.
+
+Every well carries two identifiers, and every Hub'Eau endpoint returns and filters on both.
+Sources: the BRGM notes [*Le nouveau code BSS*](https://www.siges.fr/sites/default/files/documents/2025-02/Le%20nouveau%20code%20BSS-novembre%202016.pdf)
 and its [correspondence table description](https://www.siges.fr/sites/default/files/documents/2025-02/BSS-%20Table%20de%20correspondance-anciencode-nouvel%20identifiant-15112016.pdf)
 (November 2016), the [SIGES news item](https://www.siges.fr/fr/actualite/nouveau-code-bss-depuis-15-novembre-2016)
 (which links the old→new CSV table), and [ADES](https://ades.eaufrance.fr/Actualites/14).

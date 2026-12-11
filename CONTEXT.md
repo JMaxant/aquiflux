@@ -28,8 +28,9 @@ Field-level details of the Hub'Eau API (endpoints, pagination, field mapping) ar
 |---|---|---|
 | `aquifer` | *nappe (phréatique), aquifère* | Underground layer of rock or sediment holding water. |
 | `recharge` | *recharge* | Water that reaches and refills an aquifer. |
-| `station` | *piézomètre, station de mesure* | A borehole where the groundwater level is measured. |
-| `bss_id` | `bss_id` | National identifier of a station in the *Banque du Sous-Sol* (BSS) since 2016: `BSS` + 3 digits + 4 letters, stable and non-meaningful. The domain's identifier for a station. |
+| `well` | *ouvrage (BSS)* | Any underground work registered in the BSS: borehole, dug well, spring, geotechnical survey… About 850,000 in France (2016); most never measure groundwater. |
+| `station` | *piézomètre, station de mesure* | A well where the groundwater level is monitored. Every station is a well; few wells are stations (about 23,000 in Hub'Eau). |
+| `bss_id` | `bss_id` | National identifier of a well in the *Banque du Sous-Sol* (BSS) since 2016: `BSS` + 3 digits + 4 letters, stable and non-meaningful. The domain's identifier for a station. |
 | `bss_code` | `code_bss` | The old BSS code (`07004X0046/D6-20`), kept by the BRGM for compatibility. Displayed, never used as an identifier. |
 | `department_code` | `code_departement` | French *département* code: `01`–`19`, `21`–`95`, `2A`, `2B`, `971`–`974`, `976`. `20` was split into `2A`/`2B` in 1976; `975` (Saint-Pierre-et-Miquelon) is not a *département* for Hub'Eau. |
 | `measurement` | *mesure* | One groundwater observation at a station on a date. |
