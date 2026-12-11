@@ -106,4 +106,19 @@ def fetch_measurements_by_date_range(
     start: date | None = None,
     end: date | None = None,
 ) -> list[HubeauMeasurement]:
-    raise NotImplementedError
+    if end is not None and start is not None and end < start:
+        raise ValueError("End date is earlier than start date")
+
+    path = "niveaux_nappes/chroniques"
+    params: dict[str, str | int] = {
+        "bss_id": station.value,
+        "size": _PAGE_SIZE,
+        "sort": "asc",
+    }
+    if start is not None:
+        params["date_debut_mesure"] = start.isoformat()
+
+    if end is not None:
+        params["date_fin_mesure"] = end.isoformat()
+
+    return list(_iter_pages_data(client, path, params, HubeauMeasurementPage))

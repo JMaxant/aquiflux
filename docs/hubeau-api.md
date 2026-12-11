@@ -25,7 +25,8 @@ happening right now", and only for some stations: in 35, `02465X0061/F` has it, 
   date), `format=json|geojson` (`json` is the default: the client does not send it).
 - `/chroniques` and `/chroniques_tr`: `code_bss` or `bss_id` (comma-separated, max 200),
   `date_debut_mesure` / `date_fin_mesure` (`yyyy-MM-dd`), `sort=asc|desc` on the measurement
-  date. **The default order is ascending** (oldest first).
+  date. **The default order is ascending** (oldest first); the client still sends `sort=asc`,
+  so the order it relies on is stated in the request.
 - Every endpoint: `page`, `size`, and `fields` to trim the payload. `pretty` only indents
   the JSON: the client must not send it.
 - A URL is limited to 2,083 characters.
