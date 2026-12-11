@@ -1,9 +1,9 @@
 {
-  "count": 7855,
-  "first": "https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/chroniques?code_bss=02465X0061/F&page=1&size=50",
-  "last": "https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/chroniques?code_bss=02465X0061/F&page=158&size=50",
+  "count": 7861,
+  "first": "https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/chroniques?bss_id=BSS000TPNY&page=1&size=50",
+  "last": "https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/chroniques?bss_id=BSS000TPNY&page=158&size=50",
   "prev": null,
-  "next": "https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/chroniques?code_bss=02465X0061/F&page=2&size=50",
+  "next": "https://hubeau.eaufrance.fr/api/v1/niveaux_nappes/chroniques?bss_id=BSS000TPNY&page=2&size=50",
   "api_version": "1.4.3",
   "data": [
     {

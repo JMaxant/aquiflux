@@ -1,10 +1,11 @@
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from datetime import date
 from typing import Annotated
 
 from httpx import URL, Client, HTTPError
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
 
+from aquiflux.domain.bss_id import BssId
 from aquiflux.domain.department_code import DepartmentCode
 
 _UNKNOWN_ELEVATION_VALUE = -999.0
@@ -13,6 +14,7 @@ _PAGE_SIZE = 5000
 
 class HubeauMeasurement(BaseModel):
     bss_code: str = Field(alias="code_bss")
+    bss_id: str
     measured_on: date = Field(alias="date_mesure")
     groundwater_level: float = Field(alias="niveau_nappe_eau")
     depth_to_water: float = Field(alias="profondeur_nappe")
@@ -64,11 +66,12 @@ class HubeauError(Exception):
     """Raised when a Hub'Eau request failed: network error or error status."""
 
 
-def _iter_stations_pages_data(
+def _iter_pages_data[T: BaseModel](
     client: Client,
     path: str,
-    params: dict[str, str | int],
-) -> Iterator[HubeauStation]:
+    params: Mapping[str, str | int],
+    page_type: type[HubeauPage[T]],
+) -> Iterator[T]:
     url: URL | str | None = URL(path, params=params)
     while url is not None:
         try:
@@ -79,7 +82,7 @@ def _iter_stations_pages_data(
                 f"Hub'Eau request to {exc.request.url} failed: {exc}"
             ) from exc
 
-        page = HubeauStationPage.model_validate_json(response.content)
+        page = page_type.model_validate_json(response.content)
         yield from page.data
         url = page.next
 
@@ -93,4 +96,29 @@ def fetch_stations_by_department(
         "size": _PAGE_SIZE,
     }
 
-    return list(_iter_stations_pages_data(client, path, params))
+    return list(_iter_pages_data(client, path, params, HubeauStationPage))
+
+
+def fetch_measurements_by_date_range(
+    client: Client,
+    station: BssId,
+    *,
+    start: date | None = None,
+    end: date | None = None,
+) -> list[HubeauMeasurement]:
+    if end is not None and start is not None and end < start:
+        raise ValueError("End date is earlier than start date")
+
+    path = "niveaux_nappes/chroniques"
+    params: dict[str, str | int] = {
+        "bss_id": station.value,
+        "size": _PAGE_SIZE,
+        "sort": "asc",
+    }
+    if start is not None:
+        params["date_debut_mesure"] = start.isoformat()
+
+    if end is not None:
+        params["date_fin_mesure"] = end.isoformat()
+
+    return list(_iter_pages_data(client, path, params, HubeauMeasurementPage))
