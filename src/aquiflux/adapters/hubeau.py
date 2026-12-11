@@ -64,11 +64,12 @@ class HubeauError(Exception):
     """Raised when a Hub'Eau request failed: network error or error status."""
 
 
-def _iter_stations_pages_data(
+def _iter_pages_data[T: BaseModel](
     client: Client,
     path: str,
     params: dict[str, str | int],
-) -> Iterator[HubeauStation]:
+    page_type: type[HubeauPage[T]],
+) -> Iterator[T]:
     url: URL | str | None = URL(path, params=params)
     while url is not None:
         try:
@@ -79,7 +80,7 @@ def _iter_stations_pages_data(
                 f"Hub'Eau request to {exc.request.url} failed: {exc}"
             ) from exc
 
-        page = HubeauStationPage.model_validate_json(response.content)
+        page = page_type.model_validate_json(response.content)
         yield from page.data
         url = page.next
 
@@ -93,4 +94,4 @@ def fetch_stations_by_department(
         "size": _PAGE_SIZE,
     }
 
-    return list(_iter_stations_pages_data(client, path, params))
+    return list(_iter_pages_data(client, path, params, HubeauStationPage))
