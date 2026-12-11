@@ -30,6 +30,30 @@ happening right now", and only for some stations: in 35, `02465X0061/F` has it, 
   the JSON: the client must not send it.
 - A URL is limited to 2,083 characters.
 
+## BSS identifiers
+
+A station is a well (*ouvrage*) of the *Banque du Sous-Sol* (BSS), run by the BRGM. It carries
+two identifiers, and every endpoint returns and filters on both. Sources: the BRGM notes
+[*Le nouveau code BSS*](https://www.siges.fr/sites/default/files/documents/2025-02/Le%20nouveau%20code%20BSS-novembre%202016.pdf)
+and its [correspondence table description](https://www.siges.fr/sites/default/files/documents/2025-02/BSS-%20Table%20de%20correspondance-anciencode-nouvel%20identifiant-15112016.pdf)
+(November 2016), the [SIGES news item](https://www.siges.fr/fr/actualite/nouveau-code-bss-depuis-15-novembre-2016)
+(which links the old→new CSV table), and [ADES](https://ades.eaufrance.fr/Actualites/14).
+
+- **`bss_id`, the reference since 15 November 2016.** Always 10 characters: `BSS`, 3 digits,
+  4 uppercase letters (`BSS001TTQQ`). It is meant to be stable, unique and **non-meaningful**:
+  the BRGM replaced the old code because it was none of those. Every existing well was
+  re-coded.
+- **`code_bss`, the old national code, kept for compatibility.** Shape `index/designation`:
+  - Old wells: a 10-character index (5 digits, 1 letter, 4 digits, e.g. `07004X0046`) whose
+    digits encode the geological map sheet (1/50,000) and its eighth. The meaning of the letter
+    is not documented in the sources above. The designation is free text: `F1`, `SC1`, `S2`,
+    `PZ`, `D6-20`, `FOR-D`…
+  - Wells created since November 2016: the `bss_id` followed by `/X` (`BSS004JCEA/X`). The `X`
+    is added automatically so that systems keyed on `code_bss` keep working.
+- Observed in December 2026, on 732 stations across 01, 2A, 33, 75 and 974: every station has
+  a `bss_id` matching `BSS\d{3}[A-Z]{4}`. `/chroniques` gives the same result filtered by
+  `bss_id` or by `code_bss`, and returns both fields.
+
 ## Pagination
 
 - A response is an envelope: `count` (total matches), `first`, `prev`, `next`, `last` (full
@@ -58,8 +82,8 @@ which duplicates `x`/`y`, water-body codes…).
 
 | Endpoint | Hub'Eau field | Glossary name | Notes |
 |---|---|---|---|
-| `/stations` | `code_bss` | `bss_code` | Old-format identifier, used as the key by every endpoint. |
-| | `bss_id` | `bss_id` | New-format national identifier (`BSS000TPNY`). |
+| `/stations` | `code_bss` | `bss_code` | Old national code, `index/designation`. See [BSS identifiers](#bss-identifiers). |
+| | `bss_id` | `bss_id` | National identifier since 2016 (`BSS000TPNY`). See [BSS identifiers](#bss-identifiers). |
 | | `code_departement` | `department_code` | |
 | | `code_commune_insee`, `nom_commune` | `municipality_code`, `municipality_name` | |
 | | `x`, `y` | `longitude`, `latitude` | WGS84 degrees. |

@@ -9,7 +9,7 @@ plug into them. The decision is recorded in
 
 ```
 src/aquiflux/
-  domain/        Entities (Station, Measurement), value objects (BssCode, DepartmentCode),
+  domain/        Entities (Station, Measurement), value objects (BssId, DepartmentCode),
                  repository interfaces (typing.Protocol). Pure Python, no I/O.
   services/      Use cases: ingest a département, get a station time series…
                  Orchestrate domain objects through the interfaces.
