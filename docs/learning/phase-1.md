@@ -18,6 +18,13 @@
 * Generics (PEP 695): `class Page[T]`; `T` is fixed by `Page[X]`, which builds a real class at runtime (PHP: `@template`, docblock only)
 * * can be type bound by inheritance (i.e: `Collection[T: BaseItemClass]` where BaseItemClass can be a custom class or BaseModel)
 * * can be type constrained (i.e: `Collection[T: (BaseItemClass, OtherBaseItemClass)]` T: **must** be either of those types
+* Generic functions: `def first[T](seq: Sequence[T]) -> T`
+* * the `[T]` after the name **declares** `T` for this function only (PHPStan: `@template T`); the other `T`s **use** it
+* * `T` must appear in a parameter **and** in the return type: that is what links them. mypy infers `T` from the argument at each call
+* * `X` = an instance of X, `type[X]` = the class X itself (PHP: `X $x` vs `class-string<X> $class`)
+* * `type[...]` only goes in annotations: at the call site, pass the class itself (`HubeauStationPage`, not `type[HubeauStationPage]`)
+* * applied in `_iter_pages_data[T: BaseModel](..., page_type: type[HubeauPage[T]]) -> Iterator[T]`: one pagination loop for every page model
+* * `reveal_type(x)`: mypy prints the type it inferred; handy to watch `T` being resolved (try it on https://mypy-play.net)
 * * `Protocol`: structural typing ("has the right shape") vs PHP nominal `implements`; ports in ADR 0005, fakes in ADR 0006
 *  `Any` (~ `@phpstan-ignore`) vs `object` (~ "strict" `mixed`)
 * dict is invariant because it can be written to; Mapping is read-only, hence covariant: accept Mapping/Sequence in parameters, return dict/list. 
@@ -38,7 +45,14 @@
 * httpx **does not** raise exception on http error (4xx/5xx), unlike Guzzle (more akin to go on the matter, where the error is the developer responsibility to handle)
 * * Use `response.raise_for_status()` to raise exceptions/errors
 * * does however raise error on transport failures (timeout, connection refused)
+* Making the pagination generic took several tries:
+* * annotated the parameter as a page instance (`HubeauPage[BaseModel]`) while passing the class
+* * `model_validate_json` is a classmethod that **returns** a new instance (a named constructor), it does not fill the object it is called on: its result was discarded. mypy was green on that one, only the tests caught it
+* * wrote `BaseModel` instead of `T` in the parameter: `T` only appeared in the return type, so nothing linked input and output
 
 ### Open questions
 * When to split `adapters/hubeau.py` into a package
 * Deeper look into OOP/inheritance, invariant/covariant/contravariant etc
+* Practise generics outside the project, with `reveal_type`, and break each signature on purpose to read mypy's errors:
+  `last(seq)`, `swap(pair)` (two type variables), `longest(a, b)` (bound `T: Sized`), a `Stack[T]` class,
+  `create(cls)` (`type[T]` vs `T`), `my_map(func, items)` (`Callable[[T], R]`)
