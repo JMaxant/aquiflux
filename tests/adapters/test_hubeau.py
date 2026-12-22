@@ -1,3 +1,4 @@
+import dataclasses
 import json
 from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime
@@ -12,6 +13,25 @@ from aquiflux.adapters.hubeau import (
     HubeauRealtimeMeasurementPage,
     HubeauStation,
     HubeauStationPage,
+    to_station,
+)
+from aquiflux.domain.bss_id import BssId
+from aquiflux.domain.department_code import DepartmentCode
+from aquiflux.domain.station import Station
+
+_EXPECTED_STATION = Station(
+    bss_code="02463X0586/F11",
+    first_measured_on=date(2025, 1, 1),
+    last_measured_on=date(2025, 12, 31),
+    municipality_code="35270",
+    municipality_name="Saint-Georges-de-Gréhaigne",
+    longitude=-1.537772755,
+    latitude=48.599214301,
+    aquifer_codes=("173AA11",),
+    bss_id=BssId.parse("BSS000TPJK"),
+    measurement_count=2,
+    department_code=DepartmentCode.parse("35"),
+    ground_elevation=6.64,
 )
 
 _VALID_MEASUREMENT = {
@@ -245,3 +265,25 @@ def test_hubeau_page_without_pagination(read_hubeau_json: Callable[[str], str]) 
     )
 
     assert page.next is None
+
+
+@pytest.mark.parametrize(
+    ("payload", "expected"),
+    [
+        pytest.param(
+            _VALID_STATION, _EXPECTED_STATION, id="valid-station-with-aquifer-codes"
+        ),
+        pytest.param(
+            {**_VALID_STATION, "codes_bdlisa": None},
+            dataclasses.replace(_EXPECTED_STATION, aquifer_codes=None),
+            id="valid-station-without-aquifer-codes",
+        ),
+    ],
+)
+def test_hubeau_station_conversion_to_entity(
+    payload: Mapping[str, object],
+    expected: Station,
+) -> None:
+    station = to_station(HubeauStation.model_validate(payload))
+
+    assert station == expected

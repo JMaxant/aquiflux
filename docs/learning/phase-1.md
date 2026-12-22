@@ -69,6 +69,13 @@
   * no `add_response` = "no request may leave": the absence of a mock is an assertion (PHPUnit: `expects($this->never())`)
 * pytest `FAILED` (the test body) vs `ERROR` (a fixture, before or after the test)
 * `pytest.raises(X, match=...)`; `as exc_info` only when the exception must be inspected
+* `dataclasses.replace(instance, field=value)`: returns a **copy** of a dataclass instance with some fields changed; the
+  original is untouched, so it works with `frozen=True` (PHP: PSR-7 `withX()`)
+  * takes an instance, not the class
+  * in tests: one `_EXPECTED_STATION` constant, then `replace(_EXPECTED_STATION, aquifer_codes=None)` per case, the
+    counterpart of `{**_VALID_STATION, "codes_bdlisa": None}` on the input side: each case reads "the valid one, except
+    this field"
+  * `copy.replace()` (Python 3.13+) does the same for any type that supports it (`datetime`, `namedtuple`…)
 
 ### What surprised me or what I got wrong:
 

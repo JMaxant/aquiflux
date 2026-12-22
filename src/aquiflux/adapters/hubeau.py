@@ -7,6 +7,7 @@ from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
 
 from aquiflux.domain.bss_id import BssId
 from aquiflux.domain.department_code import DepartmentCode
+from aquiflux.domain.station import Station
 
 _UNKNOWN_ELEVATION_VALUE = -999.0
 _PAGE_SIZE = 5000
@@ -122,3 +123,22 @@ def fetch_measurements_by_date_range(
         params["date_fin_mesure"] = end.isoformat()
 
     return list(_iter_pages_data(client, path, params, HubeauMeasurementPage))
+
+
+def to_station(hubeau_station: HubeauStation) -> Station:
+    return Station(
+        bss_id=BssId.parse(hubeau_station.bss_id),
+        bss_code=hubeau_station.bss_code,
+        first_measured_on=hubeau_station.first_measured_on,
+        last_measured_on=hubeau_station.last_measured_on,
+        municipality_code=hubeau_station.municipality_code,
+        municipality_name=hubeau_station.municipality_name,
+        longitude=hubeau_station.longitude,
+        latitude=hubeau_station.latitude,
+        measurement_count=hubeau_station.measurement_count,
+        ground_elevation=hubeau_station.ground_elevation,
+        department_code=DepartmentCode.parse(hubeau_station.department_code),
+        aquifer_codes=None
+        if hubeau_station.aquifer_codes is None
+        else tuple(hubeau_station.aquifer_codes),
+    )
