@@ -7,9 +7,34 @@ from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
 
 from aquiflux.domain.bss_id import BssId
 from aquiflux.domain.department_code import DepartmentCode
+from aquiflux.domain.measurement import (
+    Measurement,
+    MeasurementQuality,
+    ValidationStatus,
+)
+from aquiflux.domain.station import Station
 
 _UNKNOWN_ELEVATION_VALUE = -999.0
 _PAGE_SIZE = 5000
+
+_VALIDATION_STATUS_BY_LABEL: dict[str, ValidationStatus] = {
+    "Donnée brute": ValidationStatus.RAW,
+    "Donnée contrôlée niveau 1": ValidationStatus.CONTROLLED_LEVEL_1,
+    "Donnée contrôlée niveau 2": ValidationStatus.CONTROLLED_LEVEL_2,
+    "Donnée interprétée": ValidationStatus.INTERPRETED,
+}
+
+_MEASUREMENT_QUALITY_BY_LABEL: dict[str, MeasurementQuality] = {
+    "Correcte": MeasurementQuality.CORRECT,
+    "Incorrecte": MeasurementQuality.INCORRECT,
+    "Incertaine": MeasurementQuality.UNCERTAIN,
+    "Non qualifié": MeasurementQuality.NOT_ASSESSED,
+    "Qualification non definissable": MeasurementQuality.NOT_ASSESSABLE,
+}
+
+
+class UnknownHubeauLabel(ValueError):
+    """Exception raised when mapping unknown values for validation status and quality"""
 
 
 class HubeauMeasurement(BaseModel):
@@ -122,3 +147,49 @@ def fetch_measurements_by_date_range(
         params["date_fin_mesure"] = end.isoformat()
 
     return list(_iter_pages_data(client, path, params, HubeauMeasurementPage))
+
+
+def to_station(hubeau_station: HubeauStation) -> Station:
+    return Station(
+        bss_id=BssId.parse(hubeau_station.bss_id),
+        bss_code=hubeau_station.bss_code,
+        first_measured_on=hubeau_station.first_measured_on,
+        last_measured_on=hubeau_station.last_measured_on,
+        municipality_code=hubeau_station.municipality_code,
+        municipality_name=hubeau_station.municipality_name,
+        longitude=hubeau_station.longitude,
+        latitude=hubeau_station.latitude,
+        measurement_count=hubeau_station.measurement_count,
+        ground_elevation=hubeau_station.ground_elevation,
+        department_code=DepartmentCode.parse(hubeau_station.department_code),
+        aquifer_codes=None
+        if hubeau_station.aquifer_codes is None
+        else tuple(hubeau_station.aquifer_codes),
+    )
+
+
+def to_measurement(hubeau_measurement: HubeauMeasurement) -> Measurement:
+    return Measurement(
+        bss_code=hubeau_measurement.bss_code,
+        bss_id=BssId.parse(hubeau_measurement.bss_id),
+        measured_on=hubeau_measurement.measured_on,
+        groundwater_level=hubeau_measurement.groundwater_level,
+        depth_to_water=hubeau_measurement.depth_to_water,
+        validation_status=_from_label(
+            hubeau_measurement.validation_status,
+            _VALIDATION_STATUS_BY_LABEL,
+            field="validation_status",
+        ),
+        quality=_from_label(
+            hubeau_measurement.quality, _MEASUREMENT_QUALITY_BY_LABEL, field="quality"
+        ),
+    )
+
+
+def _from_label[T](value: str, mapping: Mapping[str, T], *, field: str) -> T:
+    try:
+        return mapping[value]
+    except KeyError as exc:
+        raise UnknownHubeauLabel(
+            f"Unknown label {value!r} provided for property {field!r}"
+        ) from exc
