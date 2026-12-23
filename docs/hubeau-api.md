@@ -103,12 +103,25 @@ which duplicates `x`/`y`, water-body codes…).
 | | `date_mesure` | `measured_on` | A date (`2026-12-03`). `timestamp_mesure` is redundant and dropped. |
 | | `niveau_nappe_eau` | `groundwater_level` | |
 | | `profondeur_nappe` | `depth_to_water` | |
-| | `statut` | `validation_status` | e.g. *Donnée brute*, *Donnée contrôlée niveau 2*. |
-| | `qualification` | `quality` | e.g. *Correcte*, *Non qualifié*. |
+| | `statut` | `validation_status` | See [Status and quality values](#status-and-quality-values). |
+| | `qualification` | `quality` | See [Status and quality values](#status-and-quality-values). |
 | `/chroniques_tr` | `code_bss` | `bss_code` | |
 | | `date_mesure` | `measured_at` | An ISO datetime in UTC (`2026-12-06T08:00:00Z`). |
 | | `niveau_eau_ngf` | `groundwater_level` | Same concept as `niveau_nappe_eau`, different name. |
 | | `profondeur_nappe` | `depth_to_water` | |
+
+## Status and quality values
+
+The labels match two closed lists published by the Sandre, the French reference for water data.
+"Seen" means found in a sample of about 60,000 `/chroniques` records (01, 33, 35, 75, 974,
+December 2026).
+
+| Hub'Eau field | Sandre list | Values |
+|---|---|---|
+| `statut` | [446](https://api.sandre.eaufrance.fr/referentiels/v1/nsa/446.json) | *Donnée brute*, *Donnée contrôlée niveau 1*, *Donnée contrôlée niveau 2*, *Donnée interprétée* (all seen). The Sandre adds "(données contrôlées)" to level 1 and "(données validées)" to level 2; Hub'Eau does not. |
+| `qualification` | [414](https://api.sandre.eaufrance.fr/referentiels/v1/nsa/414.json) | *Correcte*, *Incertaine*, *Non qualifié* (seen); *Incorrecte*, *Qualification non definissable* (not seen, so their exact Hub'Eau spelling is unconfirmed). |
+
+These lists give no definition of the values.
 
 ## Quirks and open questions (for #11 to #13)
 
@@ -121,7 +134,9 @@ which duplicates `x`/`y`, water-body codes…).
   20 and never `[]`. The adapter keeps both as received (`None` and `[]`); whether the domain
   tells "unknown" from "none" is decided in #14.
 - **One concept, two shapes.** `/chroniques` gives a daily maximum on a date; `/chroniques_tr`
-  gives an hourly value at a datetime. Are they the same `measurement` type, or two?
+  gives an hourly value at a datetime. #14 models only the daily one; whether real-time values
+  share its type is decided in #35, which also adds the `bss_id` missing from
+  `HubeauRealtimeMeasurement` (the API returns it).
 - **Late data.** `count` for `02465X0061/F` grew from 7,855 to 7,858 in a day, while the last
   date did not move: values can arrive or be corrected after the fact. An incremental import
   that resumes "from the last known date" would miss them.

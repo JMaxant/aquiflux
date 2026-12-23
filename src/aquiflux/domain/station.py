@@ -7,7 +7,7 @@ from aquiflux.domain.department_code import DepartmentCode
 
 @dataclass(frozen=True)
 class Station:
-    """wip"""
+    """Data model for Hub'eau station."""
 
     bss_id: BssId
     bss_code: str

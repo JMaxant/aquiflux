@@ -39,7 +39,7 @@ Field-level details of the Hub'Eau API (endpoints, pagination, field mapping) ar
 | `depth_to_water` | `profondeur_nappe` | Distance from the station's measuring reference (*repère*, usually the top of the borehole casing, a little above the ground) down to the water, in metres. |
 | `ground_elevation` | `altitude_station` | Altitude of the ground at the station, in metres NGF. |
 | `aquifer_codes` | `codes_bdlisa` | Aquifer entities of the national BDLISA reference that a station taps. |
-| `validation_status` | `statut` | How far a measurement has been checked: raw (*brute*) or controlled (*contrôlée*). |
+| `validation_status` | `statut` | How far a measurement has been checked: raw (*brute*), controlled at level 1 or 2 (*contrôlée*), or interpreted (*interprétée*). |
 | `weather_station` | *station météo* | A Météo-France station (phase 5). |
 | `rainfall` | `RR` | Daily precipitation, in millimetres (phase 5). |
 

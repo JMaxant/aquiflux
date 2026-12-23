@@ -13,10 +13,17 @@ from aquiflux.adapters.hubeau import (
     HubeauRealtimeMeasurementPage,
     HubeauStation,
     HubeauStationPage,
+    UnknownHubeauLabel,
+    to_measurement,
     to_station,
 )
 from aquiflux.domain.bss_id import BssId
 from aquiflux.domain.department_code import DepartmentCode
+from aquiflux.domain.measurement import (
+    Measurement,
+    MeasurementQuality,
+    ValidationStatus,
+)
 from aquiflux.domain.station import Station
 
 _EXPECTED_STATION = Station(
@@ -287,3 +294,103 @@ def test_hubeau_station_conversion_to_entity(
     station = to_station(HubeauStation.model_validate(payload))
 
     assert station == expected
+
+
+def test_measurement_conversion_to_entity() -> None:
+    hubeau_measurement = to_measurement(
+        HubeauMeasurement.model_validate(_VALID_MEASUREMENT)
+    )
+    measurement = Measurement(
+        bss_code="02465X0061/F",
+        bss_id=BssId.parse("BSS000TPNY"),
+        measured_on=date(2025, 2, 17),
+        groundwater_level=75.88,
+        depth_to_water=9.27,
+        validation_status=ValidationStatus.CONTROLLED_LEVEL_2,
+        quality=MeasurementQuality.CORRECT,
+    )
+
+    assert measurement == hubeau_measurement
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        pytest.param("Donnée brute", ValidationStatus.RAW, id="validation-status-raw"),
+        pytest.param(
+            "Donnée contrôlée niveau 1",
+            ValidationStatus.CONTROLLED_LEVEL_1,
+            id="validation-status-level-1",
+        ),
+        pytest.param(
+            "Donnée contrôlée niveau 2",
+            ValidationStatus.CONTROLLED_LEVEL_2,
+            id="validation-status-level-2",
+        ),
+        pytest.param(
+            "Donnée interprétée",
+            ValidationStatus.INTERPRETED,
+            id="validation-status-interpreted",
+        ),
+    ],
+)
+def test_validation_status_is_mapped(value: str, expected: ValidationStatus) -> None:
+    measurement = to_measurement(
+        HubeauMeasurement.model_validate({**_VALID_MEASUREMENT, "statut": value})
+    )
+
+    assert measurement.validation_status == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        pytest.param(
+            "Correcte", MeasurementQuality.CORRECT, id="measurement-quality-correct"
+        ),
+        pytest.param(
+            "Incorrecte",
+            MeasurementQuality.INCORRECT,
+            id="measurement-quality-incorrect",
+        ),
+        pytest.param(
+            "Incertaine",
+            MeasurementQuality.UNCERTAIN,
+            id="measurement-quality-uncertain",
+        ),
+        pytest.param(
+            "Non qualifié",
+            MeasurementQuality.NOT_ASSESSED,
+            id="measurement-quality-not-assessed",
+        ),
+        pytest.param(
+            "Qualification non definissable",
+            MeasurementQuality.NOT_ASSESSABLE,
+            id="measurement-quality-not-assessable",
+        ),
+    ],
+)
+def test_measurement_quality_is_mapped(
+    value: str,
+    expected: MeasurementQuality,
+) -> None:
+    measurement = to_measurement(
+        HubeauMeasurement.model_validate({**_VALID_MEASUREMENT, "qualification": value})
+    )
+
+    assert measurement.quality == expected
+
+
+@pytest.mark.parametrize(
+    ("field", "property"),
+    [("statut", "validation_status"), ("qualification", "quality")],
+)
+def test_measurement_enums_invalid_keys(field: str, property: str) -> None:
+    hubeau_measurement = HubeauMeasurement.model_validate(
+        {**_VALID_MEASUREMENT, field: "UNKNOWN KEY"}
+    )
+    with pytest.raises(
+        UnknownHubeauLabel,
+        match=f"Unknown label 'UNKNOWN KEY' provided for property '{property}'",
+    ):
+        to_measurement(hubeau_measurement)
